@@ -1,0 +1,24 @@
+# BacklogCraft
+
+**Da definição do produto ao backlog.** Beta, em português do Brasil.
+
+> **In English:** BacklogCraft turns your product definition into a ready backlog: entities, flows, screens, notifications, epics and user stories, synced to Jira. It is a Claude Code plugin for product owners, founders and development teams. Beta, available in Brazilian Portuguese only.
+
+O BacklogCraft entrega o que um PO entrega: a definição do produto e, a partir dela, os épicos e as histórias. A IA propõe e escreve; você confere e decide. Nenhuma história nasce sem que o assunto dela esteja definido.
+
+## Instalar e começar
+
+```
+/plugin install backlogcraft --marketplace mainresult/backlogcraft
+```
+
+Depois, abra uma nova sessão do Claude Code na pasta do projeto, ou numa pasta vazia, e digite `/backlogcraft`.
+
+## O que ele faz no seu computador
+
+- Cria e altera arquivos de documentação no seu projeto, e copia para ele os processos, os modelos e a própria skill.
+- Lê o código do produto só quando você indica, e nunca o altera.
+- **Jira, só se você usar o envio:** um script em Node.js, copiado para o seu projeto, lê o e-mail e o token das variáveis de ambiente `JIRA_EMAIL` e `JIRA_API_TOKEN` e os envia apenas ao endereço do Jira que você configurou. Antes de criar ou alterar algo lá, mostra uma simulação e espera o seu sim.
+- Não envia dados à Main Result nem a outros serviços.
+
+Documentação completa, problemas e sugestões: https://github.com/mainresult/backlogcraft
