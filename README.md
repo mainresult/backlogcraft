@@ -1,9 +1,9 @@
 # BacklogCraft
 
 **Última Atualização:** 17/12/2026  
-**Situação:** beta, em português do Brasil. Licença [MIT](LICENSE).
+**Situação:** Beta. A IA conversa em qualquer idioma; os modelos e os processos, por enquanto, estão em português. Licença [MIT](LICENSE).
 
-> **In English:** BacklogCraft turns your product definition into a ready backlog: entities, flows, screens, notifications, epics and user stories, synced to Jira. It is a Claude Code plugin for product owners, founders and development teams. Beta, available in Brazilian Portuguese only.
+> **In English:** BacklogCraft turns your product definition into a ready backlog: entities, flows, screens, notifications, epics and user stories, synced to Jira. It is a Claude Code plugin for product owners, founders and development teams. Beta. Claude can work with you in any language, but the templates and processes are in Portuguese for now; English use has not been tested yet.
 
 **Da definição do produto ao backlog.**
 

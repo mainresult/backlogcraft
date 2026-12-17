@@ -7,6 +7,17 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.12.2 — 17/12/2026
+
+**Na skill:**
+
+- **Idioma, nos READMEs:** a IA conversa em qualquer idioma; os modelos e os processos, por enquanto, estão em português.
+
+**Num projeto existente:**
+
+1. Trocar a cópia da skill em `.claude/skills/backlogcraft/` e conferir a versão dela.
+2. Gravar `Versão do BacklogCraft: 0.12.2` na configuração.
+
 ## 0.12.1 — 17/12/2026
 
 **Na skill:**
