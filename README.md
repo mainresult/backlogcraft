@@ -28,7 +28,7 @@ Pode ser usada por qualquer equipe ou empresa.
 
 ## Implantação, treinamento, suporte e consultoria
 
-O BacklogCraft é gratuito e aberto. A **Main Result**, que o criou, ajuda equipes a tirar o máximo dele:
+O BacklogCraft é gratuito e aberto, criado por **Mauricio Doria de Camargo**, da **Main Result**. A empresa ajuda equipes a tirar o máximo dele:
 
 - **Implantação:** preparação do projeto, configuração da ferramenta de gestão e dos padrões de escrita.
 - **Adoção de projetos em andamento:** importação da definição a partir de documentos, histórias já escritas e código, conduzida com a equipe.
