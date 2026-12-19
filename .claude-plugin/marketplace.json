@@ -1,0 +1,22 @@
+{
+  "name": "backlogcraft",
+  "description": "BacklogCraft: da definição do produto ao backlog.",
+  "owner": {
+    "name": "Main Result"
+  },
+  "plugins": [
+    {
+      "name": "backlogcraft",
+      "source": "./plugins/backlogcraft",
+      "description": "Escreve a definição do produto e, a partir dela, o backlog (épicos e histórias).",
+      "category": "productivity",
+      "tags": [
+        "product-management",
+        "backlog",
+        "user-stories",
+        "jira",
+        "pt-br"
+      ]
+    }
+  ]
+}
