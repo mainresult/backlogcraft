@@ -64,7 +64,7 @@ O **Backlog Pipeline** ([backlog-pipeline.md](backlog-pipeline.md)) é a fila do
 | Coluna | O que é |
 |---|---|
 | **Item** | A capacidade, em uma frase. |
-| **Priority** | High, Medium ou Low. Vazia quando não definida. Vai para a história escrita (campo `priority`), e dela para a ferramenta só na criação. |
+| **Priority** | High, Medium ou Low. A IA propõe ao criar a linha, e o usuário confirma ou muda; vazia só se ele preferir. Vai para a história escrita (campo `priority`), e dela para a ferramenta só na criação. |
 | **Type** | New, Change, Fix ou Removal (6.3). |
 | **Stage** | Define, Refine, Ready ou In Backlog (6.4). |
 | **Missing** | Só o que falta para a próxima etapa, com link para cada ponto em aberto, e o item que precisa vir antes. O que já foi decidido fica na definição, nunca aqui: a linha sai da fila, e a decisão sairia com ela. Em **Ready**, "nada". Em **In Backlog**, o identificador das histórias (`E05-H03`). |

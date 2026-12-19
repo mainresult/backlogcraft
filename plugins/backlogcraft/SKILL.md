@@ -75,7 +75,7 @@ Tudo certo: siga **em silêncio**. Repositório novo ou regra que sumiu: expliqu
 
 ### Retomar o trabalho
 
-Quando o usuário retoma ("vamos continuar", "onde paramos?"), leia o **Backlog Pipeline** (`roadmap/backlog-pipeline.md`), a seção Próximos do roadmap, a base do produto (`definitions/product.md`) e os **Pontos em aberto** das definições do primeiro item. Com a fila vazia, veja no mapa (`delivery/map.md`) o que falta enviar. Diga onde o trabalho parou e o que vem em seguida, com as sugestões que já estavam registradas. Quanto mostrar é decisão sua: num projeto grande, mostre o que importa e lembre que o arquivo pode ficar aberto no editor. O histórico do pipeline não é lido para isso.
+Quando o usuário retoma ("vamos continuar", "onde paramos?"), leia o **Backlog Pipeline** (`roadmap/backlog-pipeline.md`; item sem Priority é apontado, com a sua proposta), a seção Próximos do roadmap, a base do produto (`definitions/product.md`) e os **Pontos em aberto** das definições do primeiro item. Com a fila vazia, veja no mapa (`delivery/map.md`) o que falta enviar. Diga onde o trabalho parou e o que vem em seguida, com as sugestões que já estavam registradas. Quanto mostrar é decisão sua: num projeto grande, mostre o que importa e lembre que o arquivo pode ficar aberto no editor. O histórico do pipeline não é lido para isso.
 
 Antes de seguir com o trabalho, leia o guia da situação (tabela abaixo).
 
@@ -125,6 +125,8 @@ Leia só o guia da situação, e no projeto só os arquivos que ele indica.
 - **Lacuna vira pergunta, nunca regra inventada.** O que você deduziu ou acrescentou aparece no resumo, para o usuário conferir.
 - **Grave a cada rodada, antes da próxima pergunta.** O usuário pode fechar a janela sem avisar, e só fica o que está nos arquivos: o decidido na definição, mesmo incompleta; a sugestão sem resposta em Pontos em aberto, com a própria sugestão; o que fica para depois no roadmap.
 - **Escreva a pergunta no arquivo antes de escrevê-la na resposta.** Toda pergunta sobre o produto, com a sua sugestão, entra primeiro em Pontos em aberto (ou nas notas do mock), e a resposta ao usuário é montada a partir do que está lá. Vale também para a ideia que aparece no fim da resposta. O que ele não respondeu continua no arquivo e volta na rodada seguinte.
+- **Fonte grande, diga o que leu.** Ao tirar definição ou regras de documentação extensa ou de código, inclusive numa busca em vários assuntos de uma vez, diga o que foi lido, o que ficou de fora e o que a fonte não cobre. Só diga que terminou quando tudo o que estava no pedido foi lido.
+- **Caminho e risco conferidos.** Ao citar um arquivo ou pasta, diga a partir de que pasta o caminho começa. Antes de apontar um risco, confira os fatos de que ele depende (quem é o dono, se é público, qual é a versão); o que não der para conferir, diga que é suposição.
 - **O que surgir e ficar para depois vai para o roadmap** na mesma tarefa, com prioridade, sem esperar pedido (`roadmap/README.md` do projeto).
 - **Tudo o que vai virar backlog passa pelo Backlog Pipeline** (`roadmap/backlog-pipeline.md`), desde a intenção: tipo (New, Change, Fix, Removal), etapa (Define, Refine, Ready, In Backlog) e o que falta. **Ready** é a Definition of Ready do projeto. Detalhes: `roadmap/README.md`, seção 6.
 - **Commit num repositório de documentação só no computador:** sem repositório remoto e sem a linha **Cópia remota** na configuração, faça o commit e pergunte uma vez se o usuário quer guardá-lo também no GitHub ([como](guides/setup.md#cópia-remota)).
@@ -141,7 +143,7 @@ Leia só o guia da situação, e no projeto só os arquivos que ele indica.
 - Manter documentos fora do repositório de documentação: a verdade fica só em `definitions/`.
 - Escolher versão, release ou marco de entrega: é do usuário.
 - Enviar à ferramenta o que não está validado, ou enviar sem antes conferir em simulação.
-- Fazer commit sem pedido, enviar ao repositório remoto (push) ou tornar público um repositório sem pedido explícito.
+- Fazer commit sem pedido (pedir uma branch, ou levar as alterações para ela, não é pedir commit), enviar ao repositório remoto (push) ou tornar público um repositório sem pedido explícito.
 - Gravar senha ou token em arquivo.
 - Mover ou renomear arquivos já citados pela ferramenta sem avisar que os links quebram.
 - Alterar código do produto: ele é só lido, para a engenharia reversa.

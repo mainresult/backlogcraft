@@ -7,6 +7,26 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.13.0 — 19/12/2026
+
+**Na skill:**
+
+- **Branch na preparação:** em repositório que já existe, a branch é criada antes do primeiro arquivo alterado.
+- **Pasta das sessões:** se ela não é um repositório git, a skill avisa que a regra ficaria só no computador e recomenda o repositório de documentação.
+- **Commit:** pedir uma branch não é pedir commit.
+- **Leitura de fontes grandes:** a skill diz o que leu e o que ficou de fora.
+- **Caminhos e riscos:** o caminho diz a partir de que pasta começa; o risco é conferido antes de ser apontado.
+- **Prioridade:** proposta ao criar o item no Backlog Pipeline.
+- **Links na ferramenta:** com `repositoryUrl` na configuração, as citações de tela, mock, fluxo e entidade viram link.
+- **Licença** dentro da pasta do plugin, que acompanha as cópias.
+
+**Num projeto existente:**
+
+1. Trocar a cópia da skill em `.claude/skills/backlogcraft/` e conferir a versão dela.
+2. Com ferramenta de gestão: copiar `publish-jira.mjs` e `tool-jira.md` para a pasta de delivery e, se o repositório tem cópia remota, preencher `repositoryUrl` na "Configuração do script". Histórias já enviadas só ganham os links se forem reenviadas (marcar `sync: pending`): é opcional.
+3. Em `roadmap/README.md`, na linha **Priority** da tabela do Backlog Pipeline, registrar que a IA propõe a prioridade ao criar o item.
+4. Gravar `Versão do BacklogCraft: 0.13.0` na configuração.
+
 ## 0.12.2 — 17/12/2026
 
 **Na skill:**

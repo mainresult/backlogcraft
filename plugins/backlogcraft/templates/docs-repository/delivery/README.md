@@ -118,7 +118,8 @@ Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
   ],
   "fixVersion": null,
   "pendingCapture": "send",
-  "imageWidth": 600
+  "imageWidth": 600,
+  "repositoryUrl": null
 }
 ```
 
@@ -138,3 +139,4 @@ Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
 | `estimateField` | Nome do campo de estimativa que o `panorama` mostra. | o que estiver preenchido |
 | `credentials` | Nomes das variáveis de ambiente do acesso, quando o projeto usa outra conta: `{ "email": "JIRA_EMAIL_PRJ", "token": "JIRA_API_TOKEN_PRJ" }`. Só os nomes, nunca os valores. | `JIRA_EMAIL`, `JIRA_API_TOKEN` |
 | `mapLabel` | Palavra antes da chave no título do épico no mapa. | `Jira` |
+| `repositoryUrl` | Endereço dos arquivos deste repositório na `main`, como `https://github.com/<conta>/<repositório>/blob/main`. Com ele, a citação de tela, mock, fluxo ou entidade vira link na ferramenta; sem ele, vai só o nome. | nenhum |

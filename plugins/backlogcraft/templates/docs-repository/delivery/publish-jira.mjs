@@ -91,6 +91,7 @@ const PADRAO = {
   pendingCaptureMarker: 'Captura pendente',
   imageWidth: 600,
   imagesFolder: 'images',
+  repositoryUrl: null,
   issueTypes: { epic: 'Epic', story: 'Story' },
   priorityNames: {},
   estimateField: null,
@@ -302,6 +303,37 @@ async function imagens(item, issue, enviar) {
   }
   return { nos, faltam }
 }
+
+// ---------- citações de arquivos do repositório (tela, mock, entidade) ----------
+
+// com "repositoryUrl" na configuração, o link relativo vai para a ferramenta como endereço completo
+const REPOSITORIO = C.repositoryUrl?.replace(/\/+$/, '')
+let raiz
+function raizDoRepositorio() {
+  if (raiz) return raiz
+  for (let d = delivery; d !== dirname(d); d = dirname(d)) if (jaExiste(join(d, '.git'))) return (raiz = d)
+  return (raiz = dirname(delivery))
+}
+const codificar = (c) => encodeURI(c).replace(/\(/g, '%28').replace(/\)/g, '%29')
+
+function comEnderecos(item) {
+  if (!REPOSITORIO) return item.corpo
+  return item.corpo.replace(/(?<!!)\[((?:\\.|[^\]\\])+)\]\((?![a-z][a-z+.-]*:|#)([^)#]+)(#[^)]*)?\)/gi, (todo, rotulo, caminho, ancora = '') => {
+    if (chaveDe(rotulo)) return todo // citação de outro item: vira link para ele na ferramenta
+    const alvo = resolve(dirname(item.arquivo), decodeURI(caminho))
+    const daRaiz = relative(raizDoRepositorio(), alvo).replace(/\\/g, '/')
+    if (daRaiz.startsWith('..') || !jaExiste(alvo)) return todo
+    return `[${rotulo}](${REPOSITORIO}/${codificar(daRaiz)}${ancora})`
+  })
+}
+// o caminho de volta, para o que é trazido da ferramenta para um arquivo que já existe
+function semEnderecos(item, linha) {
+  if (!REPOSITORIO) return linha
+  return linha.replace(new RegExp(`\\]\\(${esc(REPOSITORIO)}/([^)#]+)(#[^)]*)?\\)`, 'g'), (todo, caminho, ancora = '') =>
+    `](${codificar(relative(dirname(item.arquivo), join(raizDoRepositorio(), decodeURI(caminho))).replace(/\\/g, '/'))}${ancora})`)
+}
+// item enviado sem os endereços é comparado sem eles, para não parecer editado na ferramenta
+const corpoComoFoi = (item, descricao) => (REPOSITORIO && JSON.stringify(descricao ?? '').includes(`${REPOSITORIO}/`) ? comEnderecos(item) : item.corpo)
 
 // ---------- Markdown → ADF ----------
 
@@ -555,7 +587,7 @@ async function gravarSituacao(item, issue) {
 // compara o texto do arquivo com o da ferramenta
 async function comparar(item, issue) {
   const { nos, faltam } = await imagens(item, issue, false)
-  const a = canonico(adf(item.corpo, nos)).split('\n')
+  const a = canonico(adf(corpoComoFoi(item, issue.fields.description), nos)).split('\n')
   const b = canonico(issue.fields.description ?? { type: 'doc', content: [] }).split('\n')
   const n = a.findIndex((l, k) => l !== b[k])
   return { igual: n < 0 && a.length === b.length, linha: n < 0 ? a.length : n, a, b, nos, faltam }
@@ -664,7 +696,7 @@ async function doisLados(item, issue, midiasNovas = new Map()) {
   const { nos } = await imagens(item, issue, false)
   const midias = new Map([...nos].map(([rel, no]) => [no.content[0].attrs.id, { rel, nome: basename(rel), imagem: true }]))
   for (const [id, m] of midiasNovas) if (!midias.has(id)) midias.set(id, m)
-  return { arquivo: markdown(adf(item.corpo, nos), midias), jira: markdown(issue.fields.description, midias), midias }
+  return { arquivo: markdown(adf(corpoComoFoi(item, issue.fields.description), nos), midias), jira: markdown(issue.fields.description, midias), midias }
 }
 
 // texto da última versão enviada, pelo histórico do git: diz de que lado veio cada mudança
@@ -1012,7 +1044,7 @@ async function trazer() {
         saida.push(L[posicoes[o.i]])
       } else {
         if (brancoNoJira) linhaEmBranco()
-        saida.push(comLinks(J[posJ[o.j]]))
+        saida.push(comLinks(semEnderecos(item, J[posJ[o.j]])))
       }
     }
     const crlf = readFileSync(item.arquivo, 'utf8').includes('\r\n')
@@ -1492,7 +1524,7 @@ async function publicar() {
     await jira('PUT', `/issue/${item.chave}`, { fields: {
       summary: resumo(item),
       components: item.componentes.map((name) => ({ name })),
-      description: adf(item.corpo, nos),
+      description: adf(comEnderecos(item), nos),
     } })
     gravarCampos(item, { sync: 'ok', synced_at: carimbo(), sent_hash: digital(item) })
     await gravarSituacao(item, issue)

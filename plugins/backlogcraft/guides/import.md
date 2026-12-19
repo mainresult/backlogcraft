@@ -21,6 +21,8 @@ O objetivo é que cada história, nova ou antiga, tenha a definição que a sust
 | **Histórias já desenvolvidas** | O que foi pedido e, em tese, existe. | O que foi construído pode ser diferente do pedido. |
 | **Código** (engenharia reversa) | O que o produto **faz hoje**: dados guardados, validações, estados, permissões, telas, mensagens. | Só leitura: nunca altere o código. Leia só os módulos do assunto, indicados pelo usuário ou achados pelo nome. Não copie segredo, chave ou dado pessoal. Descreva o comportamento, não a implementação (nada de nome de tabela, classe ou função na definição). |
 
+**Ao mostrar o resultado**, diga o que foi lido e o que ficou de fora (arquivos, módulos, partes do assunto) e o que a fonte não cobre, como o que só existe no aparelho e não aparece na documentação da API. Vale também para uma busca em vários assuntos de uma vez.
+
 ## 3. Escrever a definição
 
 1. Proponha a divisão do assunto em entidades, fluxos, telas e notificações, e confirme antes de escrever. No primeiro assunto, tire das fontes também a base do produto (para quem é, como é usado ou contratado) e grave em `definitions/product.md`; pergunte só o que elas não disserem.
@@ -30,7 +32,7 @@ O objetivo é que cada história, nova ou antiga, tenha a definição que a sust
    - história pedia uma coisa, o código faz outra: o código está errado (vira defeito a corrigir) ou a decisão mudou (a definição registra o que o código faz)?
    - nenhuma fonte responde: ponto em aberto no documento e linha no roadmap.
 4. **Tire as dúvidas aos poucos**, agrupadas por assunto, sem uma pergunta por vez nem uma lista enorme.
-5. A decisão do usuário é escrita na definição. Divergência em que o software está errado vira linha **Fix** no Backlog Pipeline (`roadmap/backlog-pipeline.md`; regras em `roadmap/README.md`, seção 6), já em **Ready**; se a decisão mudou a regra de algo construído, a linha é **Change**. O que falta construir vira **New**.
+5. A decisão do usuário é escrita na definição. Divergência em que o software está errado vira linha **Fix** no Backlog Pipeline (`roadmap/backlog-pipeline.md`; regras em `roadmap/README.md`, seção 6), já em **Ready**; se a decisão mudou a regra de algo construído, a linha é **Change**. O que falta construir vira **New**. Toda linha nasce com a prioridade proposta.
 
 ## 4. Ligar as histórias
 

@@ -109,3 +109,4 @@ Testado em 13/12/2026 contra o primeiro projeto, só conferindo: a mesma saída 
 <p><em>Legenda da imagem</em></p>
 ```
 - Citação de outro item no texto vira link para a issue, com a chave como texto; não cria vínculo. O único vínculo criado é o das dependências.
+- Link relativo para outro arquivo do repositório (tela, mock, fluxo, entidade) vira link na ferramenta quando a configuração tem `repositoryUrl`. O link só abre depois que o arquivo está na `main` do repositório remoto, e para quem tem acesso a ele.

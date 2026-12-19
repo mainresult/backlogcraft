@@ -30,7 +30,7 @@ Diga também que o usuário pode perguntar qualquer coisa que não entender.
 
    | Quando | O que perguntar |
    |---|---|
-   | **Agora**, antes de criar a estrutura | O **nome do produto e o lugar** da documentação, numa pergunta só (abaixo). **Em que pasta** as sessões de IA são abertas, se não for óbvio: o repositório de documentação ou uma pasta acima dele. Na adoção, o que muda nos documentos que já existem (seção 3). |
+   | **Agora**, antes de criar a estrutura | O **nome do produto e o lugar** da documentação, numa pergunta só (abaixo). **Em que pasta** as sessões de IA são abertas, se não for óbvio: o repositório de documentação ou uma pasta acima dele ([conferir antes de recomendar](#pasta-das-sessões)). Na adoção, o que muda nos documentos que já existem (seção 3). |
    | **Produto novo**, antes do primeiro assunto | **Para quem é** e **como será usado ou contratado**: a base do produto ([definição](definition.md)). |
    | Ao **definir ou importar** o primeiro assunto | Se há **código** para consultar, **dizendo por quê**: o código mostra o que o produto faz hoje; a IA compara com documentos e histórias e pergunta onde forem diferentes; só lê, nunca altera. Se há **histórias já escritas** sobre o assunto e o alcance (só as pendentes, também as desenvolvidas, ou daqui em diante). |
    | Antes do **mapa de épicos** | Os **componentes**: as partes do produto que são construídas separadamente (app de celular, site, painel interno) ou nenhuma; e se fazem as mesmas coisas. |
@@ -51,7 +51,7 @@ Vale para produto novo e para a adoção em que as definições serão importada
    | Pasta aberta | Onde criar |
    |---|---|
    | Vazia, ou com documentos soltos ou vários repositórios | Dentro dela. |
-   | É um repositório de código | Ao lado dela, para não misturar os dois. Sugira abrir as próximas sessões na pasta acima, que enxerga ambos. |
+   | É um repositório de código | Ao lado dela, para não misturar os dois. Sobre onde abrir as próximas sessões, veja [Pasta das sessões](#pasta-das-sessões). |
    | Vazia e já com o nome escolhido para a documentação | Ela mesma, sem criar outra dentro. |
 
 4. **Já existe uma pasta com esse nome?** Veja o que há nela antes de propor. Nunca sobrescreva nem misture arquivos.
@@ -64,6 +64,10 @@ Vale para produto novo e para a adoção em que as definições serão importada
    | Código ou outra coisa | Não toque. Diga o que encontrou e peça outro nome, sugerindo `<produto>-product-management`. |
 
 5. **Pergunte com o caminho completo:** "O produto se chama **Sala Fácil**? Vou criar a documentação em `<caminho>/sala-facil-product`. Pode ser, ou prefere outro nome ou lugar?" Só crie depois do sim.
+
+### Pasta das sessões
+
+Antes de propor ou aceitar uma pasta acima do repositório de documentação, confira se ela é um repositório git (`git -C <pasta> rev-parse --show-toplevel`). **Se não for**, o `AGENTS.md`, o `CLAUDE.md` e a cópia da skill gravados nela existem só neste computador: quem clonar o projeto não recebe a regra central. Recomende abrir as sessões no repositório de documentação, dizendo isso em linguagem simples. Se o usuário mantiver a pasta de cima, siga a escolha, registre na configuração "regra da pasta das sessões: só neste computador" e grave a regra e a cópia da skill também no repositório de documentação.
 
 ### Standards
 
@@ -90,6 +94,8 @@ Standards são o modelo de como escrever cada documento. O BacklogCraft traz um 
 2. Grave só o que o usuário confirmar ou mudar.
 
 ## 3. Criar
+
+**Branch antes de alterar.** Em repositório que já existe (na adoção, o de documentação; na regra central, os outros), confira `git status` e a branch atual e crie uma branch própria **antes do primeiro arquivo alterado**, com o mesmo nome em todos os repositórios da preparação. Havendo alteração sem commit no caminho, pergunte antes como guardá-la. Vale também para repositório compartilhado em que automação escreve. Criar a branch não é pedido de commit.
 
 **Produto novo**
 
@@ -137,7 +143,7 @@ Quem programa também usa IA. Sem a regra central no repositório de código, a 
 **Nunca escreva em outro repositório sem o consentimento do usuário.** Para cada repositório:
 
 1. **Explique** em linguagem simples o que vai fazer (acrescentar um trecho curto ao guia para IAs daquele repositório) e por quê (o parágrafo acima). **Mostre o texto exato**, a partir do [modelo](../templates/other-repository/AGENTS.md), e **espere o sim**, repositório por repositório.
-2. **Com o sim:** acrescente o trecho ao `AGENTS.md` do repositório (crie o arquivo se não existir) e a linha `@AGENTS.md` ao `CLAUDE.md` dele. Siga as regras daquele repositório (branch, pull request); commit só com pedido.
+2. **Com o sim:** acrescente o trecho ao `AGENTS.md` do repositório (crie o arquivo se não existir) e a linha `@AGENTS.md` ao `CLAUDE.md` dele. Siga as regras daquele repositório (branch antes de alterar, pull request); commit só com pedido.
 3. **Sem o sim:** explique a consequência **uma vez**, sem insistir: "sem a regra nesse repositório, o BacklogCraft não consegue garantir que a definição continue sendo a verdade; mudanças feitas lá podem não chegar à definição nem ao backlog". Respeite a decisão: registre "recusada em dd/mm" na tabela de repositórios e crie uma linha em Pontos de atenção do roadmap. Não pergunte de novo. Só volte ao assunto diante de evidência concreta, como uma dúvida do desenvolvimento ou uma importação mostrando que o código mudou sem passar pela definição.
 4. **Sem permissão para alterar o repositório** (de outra equipe, por exemplo): grave a regra **no computador do usuário**, para valer nas sessões dele:
    - se as sessões são abertas numa pasta acima do repositório, o `CLAUDE.md` dessa pasta (passo 4.3) já vale para ele, porque o Claude Code lê o `CLAUDE.md` das pastas acima de onde a sessão abre;
@@ -153,7 +159,7 @@ Avise o usuário: "repositório novo **na pasta onde as sessões são abertas** 
 
 ## 5. Ferramenta
 
-Feita quando a ferramenta for definida, em geral antes do primeiro envio. Sem ela, a preparação termina e a definição e o backlog podem ser escritos normalmente. Ao definir: grave o endereço e o projeto na configuração, copie a ficha e o script dos [modelos](../templates/docs-repository/delivery/) e tire a linha da tabela **A definir**.
+Feita quando a ferramenta for definida, em geral antes do primeiro envio. Sem ela, a preparação termina e a definição e o backlog podem ser escritos normalmente. Ao definir: grave o endereço e o projeto na configuração, copie a ficha e o script dos [modelos](../templates/docs-repository/delivery/) e tire a linha da tabela **A definir**. Se o repositório de documentação já tem cópia remota, preencha `repositoryUrl` com o endereço dos arquivos na `main` (por exemplo, `https://github.com/<conta>/<repositório>/blob/main`).
 
 1. **Teste primeiro o acesso que já existe**, pela API: `node <pasta da skill>/templates/docs-repository/delivery/publish-jira.mjs acesso --site <endereço> --project <CHAVE>`. O script roda de dentro da skill, antes de qualquer arquivo ser criado no projeto, e só lê. Faça o teste também quando o conector pedir autorização: o acesso pela API pode já estar pronto.
 2. Siga a tabela de resultados da [ficha](../templates/docs-repository/delivery/tool-jira.md#acesso): o que fazer sem variáveis, com token recusado ou com uma conta que não vê o projeto, inclusive o **segundo par de variáveis** para outra conta. Nunca peça o token na conversa, nem o grave em arquivo, nem substitua variáveis que já existem.
@@ -177,4 +183,4 @@ Pergunta feita uma vez, no primeiro commit de um repositório de documentação 
 
 - **Antes de criar**, confirme a conta ou organização e confira se já existe lá um repositório com o mesmo nome. Se existir, não envie nada para ele: mostre o endereço e pergunte se é o do projeto ou se prefere outro nome.
 - Crie sempre **privado**, com a descrição da [estrutura](../reference/docs-structure.md#pastas). Sem acesso pela IA, diga como criar pelo site e ligue o endereço que o usuário passar.
-- Grave a resposta na linha **Cópia remota** da configuração: o endereço, ou "só no computador, dd/mm/aaaa". Com ela gravada, não pergunte de novo. Os envios seguintes continuam só com pedido.
+- Grave a resposta na linha **Cópia remota** da configuração: o endereço, ou "só no computador, dd/mm/aaaa". Com endereço e ferramenta de gestão definida, preencha também `repositoryUrl` na "Configuração do script", para as citações de tela e mock virarem link. Com ela gravada, não pergunte de novo. Os envios seguintes continuam só com pedido.
