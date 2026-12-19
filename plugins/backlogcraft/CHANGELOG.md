@@ -7,6 +7,17 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.14.5 — 19/12/2026
+
+**Na skill:**
+
+- Crédito de autoria na própria linha do copyright, para a licença voltar a ser reconhecida como MIT.
+
+**Num projeto existente:**
+
+1. Trocar a cópia da skill em `.claude/skills/backlogcraft/` e conferir a versão dela.
+2. Gravar `Versão do BacklogCraft: 0.14.5` na configuração.
+
 ## 0.14.4 — 19/12/2026
 
 **Na skill:**
