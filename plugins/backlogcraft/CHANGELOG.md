@@ -7,6 +7,22 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.14.6 — 20/12/2026
+
+**Na skill:**
+
+- **Script do Jira único:** junta melhorias vindas do uso num projeto real.
+  - `comentarios IDs` mostra autor, data e texto dos comentários das histórias citadas. Só lê.
+  - `mover` passa o card sem responsável para quem roda o comando; com responsável, mantém, a não ser com `--assumir`.
+  - `statuses`, na configuração, lista os status do quadro; a conferência avisa quando aparece um fora da lista.
+  - O arquivamento de decisões de implementação, ao chegar em Done, só roda no repositório que tem `delivery/dev-decisions/dev-decisions.mjs`. Nos demais, nada muda.
+
+**Num projeto existente:**
+
+1. Trocar `delivery/publish-jira.mjs` pela cópia nova (nada mais é obrigatório). Quem já tem o arquivo alterado à mão compara antes de trocar.
+2. Opcional: `statuses` na configuração do script, e `comentarios` e `--assumir` no README de delivery.
+3. Gravar `Versão do BacklogCraft: 0.14.6` na configuração.
+
 ## 0.14.5 — 19/12/2026
 
 **Na skill:**

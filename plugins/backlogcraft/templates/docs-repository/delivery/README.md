@@ -97,9 +97,10 @@ node delivery/publish-jira.mjs publicar E01 E01-H01-M --somente   # só os itens
 node delivery/publish-jira.mjs publicar E01-H01-M --em-andamento   # atualiza a história em andamento, com a sua decisão
 node delivery/publish-jira.mjs conferir E01             # só lê: mostra os trechos diferentes entre a ferramenta e os arquivos
 node delivery/publish-jira.mjs trazer E01-H01-M         # leva para o arquivo a edição feita na ferramenta
-node delivery/publish-jira.mjs mover "Doing" E01-H01-M  # move a história na ferramenta e atualiza a situação nos arquivos
+node delivery/publish-jira.mjs mover "Doing" E01-H01-M  # move a história na ferramenta, atualiza a situação nos arquivos e passa o card sem responsável para quem roda (--assumir troca também o que já tem)
 node delivery/publish-jira.mjs atribuir "Nome" E01-H01-M  # muda o responsável na ferramenta (ou: eu, ninguém)
 node delivery/publish-jira.mjs comentar E01-H01-M texto.md   # publica o texto do arquivo como comentário
+node delivery/publish-jira.mjs comentarios E01-H01-M   # só lê: mostra autor, data e texto dos comentários da história
 ```
 
 O acesso vem das variáveis de ambiente do usuário `JIRA_EMAIL` e `JIRA_API_TOKEN` (token pessoal, criado em id.atlassian.com; nunca vai para o repositório). Projeto que usa outra conta tem o próprio par de variáveis, indicado em `credentials`. Como criar e o que fazer quando falha: [tool-jira.md](tool-jira.md), seção Acesso.
@@ -142,4 +143,5 @@ Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
 | `estimateField` | Nome do campo de estimativa que o `panorama` mostra. | o que estiver preenchido |
 | `credentials` | Nomes das variáveis de ambiente do acesso, quando o projeto usa outra conta: `{ "email": "JIRA_EMAIL_PRJ", "token": "JIRA_API_TOKEN_PRJ" }`. Só os nomes, nunca os valores. | `JIRA_EMAIL`, `JIRA_API_TOKEN` |
 | `boardId` | Quadro da ferramenta de onde vem a ordem das colunas, se o projeto tiver mais de um. | o primeiro |
+| `statuses` | Lista dos status do quadro, na ordem. Quando uma leitura traz um status fora da lista, a conferência avisa em uma linha, para o significado dele ser registrado. | nenhuma (não avisa) |
 | `repositoryUrl` | Endereço dos arquivos deste repositório na `main`, como `https://github.com/<conta>/<repositório>/blob/main`. Com ele, a citação de tela, mock, fluxo ou entidade vira link na ferramenta; sem ele, vai só o nome. | nenhum |

@@ -15,10 +15,13 @@
 //   node publish-jira.mjs publicar [IDs]            cria e atualiza
 //   node publish-jira.mjs publicar IDs --somente   só os itens citados: o ID do épico não leva as histórias dele
 //   node publish-jira.mjs publicar IDs --em-andamento  também atualiza a história em andamento citada pelo ID
-//   node publish-jira.mjs mover "Coluna" IDs        move as histórias citadas para a coluna e atualiza a situação nos arquivos
+//   node publish-jira.mjs mover "Coluna" IDs        move as histórias citadas para a coluna, atualiza a situação nos arquivos e
+//                                                   se ela não tiver responsável, passa para quem roda (dono do token);
+//                                                   com responsável, mantém. --assumir troca mesmo com responsável
 //   node publish-jira.mjs atribuir "Nome" IDs      muda o responsável das histórias citadas: um nome, "eu" ou "ninguém"
 //   node publish-jira.mjs comentar ID arquivo.md    publica o texto do arquivo como comentário na história
-// mover, atribuir e comentar aceitam --simular e só agem nas histórias citadas pelo ID completo, nunca num épico inteiro.
+//   node publish-jira.mjs comentarios IDs           mostra os comentários das histórias citadas (autor, data e texto), só lendo
+// mover, atribuir, comentar e comentarios só agem nas histórias citadas pelo ID completo, nunca num épico inteiro; os três primeiros aceitam --simular.
 // Edição feita no Jira (título, texto ou componentes) nunca é apagada em silêncio: o item editado lá
 // depois do último envio não é enviado, e o script avisa quem editou. --sobrescrever, com os IDs, envia por cima.
 //
@@ -42,7 +45,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync as jaExiste, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, basename, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { updateMapStatus } from './lib/mapstatus.mjs'
 import { frontMatter } from './lib/reader.mjs'
 
@@ -61,16 +64,20 @@ const sobrescrever = args.includes('--sobrescrever')
 const tudo = args.includes('--tudo')
 const emAndamento = args.includes('--em-andamento')
 const somente = args.includes('--somente')
+const assumir = args.includes('--assumir')
 const [comando, ...ids] = args.filter((a) => !a.startsWith('--'))
 const coluna = comando === 'mover' ? ids.shift() : null
 const pessoa = comando === 'atribuir' ? ids.shift() : null
 const arquivoDoComentario = comando === 'comentar' ? ids.splice(1)[0] : null
-if (!['acesso', 'listar', 'importar', 'conferir', 'situacao', 'trazer', 'panorama', 'novidades', 'publicar', 'mover', 'atribuir', 'comentar'].includes(comando)) {
-  console.log('uso: node publish-jira.mjs acesso|listar|importar|situacao|conferir|trazer|panorama|novidades|publicar|mover <coluna>|atribuir <nome>|comentar [IDs ou chaves] [--simular] [--sobrescrever] [--em-andamento] [--somente] [--tudo] [--versao <nome>] [--pasta <dir>] [--config <arquivo.json>]')
+if (!['acesso', 'listar', 'importar', 'conferir', 'situacao', 'trazer', 'panorama', 'novidades', 'publicar', 'mover', 'atribuir', 'comentar', 'comentarios'].includes(comando)) {
+  console.log('uso: node publish-jira.mjs acesso|listar|importar|situacao|conferir|trazer|panorama|novidades|publicar|mover <coluna>|atribuir <nome>|comentar|comentarios [IDs ou chaves] [--simular] [--sobrescrever] [--em-andamento] [--somente] [--tudo] [--assumir] [--versao <nome>] [--pasta <dir>] [--config <arquivo.json>]')
   process.exit(1)
 }
 
 const delivery = resolve(pastaArg ?? dirname(fileURLToPath(import.meta.url)))
+// Opcional: o arquivamento das decisões de implementação só existe onde o repositório tem esse script
+const scriptDecisoes = join(delivery, 'dev-decisions', 'dev-decisions.mjs')
+const arquivar = jaExiste(scriptDecisoes) ? (await import(pathToFileURL(scriptDecisoes).href)).arquivar : null
 
 function lerConfig() {
   if (configArg) return JSON.parse(readFileSync(configArg, 'utf8'))
@@ -96,6 +103,7 @@ const PADRAO = {
   issueTypes: { epic: 'Epic', story: 'Story' },
   priorityNames: {},
   estimateField: null,
+  statuses: null,
   credentials: { email: 'JIRA_EMAIL', token: 'JIRA_API_TOKEN' },
 }
 const C = { ...PADRAO, ...lerConfig() }
@@ -534,13 +542,28 @@ async function nomeDaSituacao(status) {
   return (await nomesDaSituacao).get(status.id) ?? status.name
 }
 
+// "statuses", na configuração, lista os status do quadro; o significado de cada um está no README. Quando uma
+// leitura traz um status fora da lista, a conferência avisa em uma linha, sem chamada a mais ao Jira. Sem a lista, não avisa
+const statusVistos = new Set()
+async function anotarStatus(status) {
+  if (C.statuses && status) statusVistos.add(await nomeDaSituacao(status))
+}
+function avisoDeStatus() {
+  if (!C.statuses) return null
+  const novos = [...statusVistos].filter((nome) => !C.statuses.includes(nome))
+  return novos.length ? `Status fora da lista do quadro: ${novos.join(', ')}. Pergunte ao usuário o que significa e registre na seção "Quadro do Jira" do README da pasta de delivery e em "statuses", na configuração.` : null
+}
+
 async function gravarSituacao(item, issue) {
   if (ehEpico(item)) return
   const s = issue.fields.status
   if (!s) return
   const valor = `${CATEGORIAS[s.statusCategory?.key] ?? s.statusCategory?.name ?? '?'} (${await nomeDaSituacao(s)})`
-  if (valor === item.ferramenta) return
-  gravarCampos(item, { tool_status: valor })
+  const chegouEmDone = valor.startsWith('Done') && !item.ferramenta?.startsWith('Done')
+  if (valor !== item.ferramenta) gravarCampos(item, { tool_status: valor })
+  // Opcional: se o repositório tem dev-decisions/dev-decisions.mjs, a história em Done leva para o archive as decisões e
+  // dúvidas dela já tratadas pelo PO. A revertida "na própria história" só vai quando Done vem depois da correção (chegada a Done)
+  if (arquivar && valor.startsWith('Done')) for (const r of arquivar({ ids: [item.id], corrigida: chegouEmDone })) console.log(`${item.id}: decisões tratadas arquivadas (${r})`)
 }
 
 // compara o texto do arquivo com o da ferramenta
@@ -751,6 +774,7 @@ async function situacao() {
     if (!ehEpico(item)) {
       const antes = item.ferramenta
       await gravarSituacao(item, issue)
+      await anotarStatus(issue.fields.status)
       if (ids.length || antes !== item.ferramenta) console.log(`${item.id} ${item.chave}: ${item.ferramenta}${antes && antes !== item.ferramenta ? ` (era ${antes})` : ''}${ids.length ? `, ${com(issue.fields.assignee)}` : ''}`)
       n++
     }
@@ -759,6 +783,7 @@ async function situacao() {
   }
   console.log(`${n} histórias com a situação atualizada`)
   avisarSemMarcar()
+  if (avisoDeStatus()) console.log(`\n${avisoDeStatus()}`)
   if (editados.length) console.log(`\neditados no Jira depois do último envio (${editados.length}); veja os trechos com "conferir <ID>":\n${editados.map((e) => `  ${e}`).join('\n')}`)
 }
 
@@ -788,6 +813,7 @@ async function panorama() {
   for (const item of lista) {
     const f = achados.get(item.chave)?.fields
     if (!f) continue
+    await anotarStatus(f.status)
     for (const nome of versoesDe(f)) {
       const v = porVersao.get(nome) ?? { total: 0, feitas: 0 }
       v.total++
@@ -813,6 +839,7 @@ async function panorama() {
     console.log([titulos, titulos.map(() => '---'), ...linhas].map((l) => `| ${l.map(celula).join(' | ')} |`).join('\n'))
   } else console.log('nenhuma história em aberto')
   if (concluidas.size) console.log(`\nconcluídas, não listadas (use --tudo): ${[...concluidas].map(([e, n]) => `${e}: ${n}`).join(', ')}`)
+  if (avisoDeStatus()) console.log(`\n${avisoDeStatus()}`)
   if (porVersao.size) console.log(`por versão: ${[...porVersao].map(([nome, v]) => `${nome}: ${v.feitas} de ${v.total} concluídas`).join('; ')}`)
 }
 
@@ -883,6 +910,7 @@ async function conferirFerramenta(estado) {
   for (const [chave, f] of mudados) {
     const item = porChave.get(chave)
     if (!ehEpico(item) && f.status) {
+      await anotarStatus(f.status)
       const agora = CATEGORIAS[f.status.statusCategory?.key] ?? '?'
       if (agora !== (estado.situacoes[chave] ?? categoriaDe(item.ferramenta))) contagem[agora] = (contagem[agora] ?? 0) + 1
       estado.situacoes[chave] = agora
@@ -940,6 +968,7 @@ async function novidades() {
     const nomes = { 'In Progress': 'em andamento', Done: 'concluídas', 'To Do': 'para a fazer' }
     const mudou = Object.entries(r.contagem).map(([c, n]) => `${n} ${nomes[c] ?? c}`)
     if (mudou.length) linhas.push(`Situação desde a última conferência: ${mudou.join(', ')}.`)
+    if (avisoDeStatus()) linhas.push(avisoDeStatus())
     if (r.comentarios) linhas.push(`Comentários novos: ${r.comentarios}.`)
     if (r.semComentarios) linhas.push(`Comentários não contados em ${r.semComentarios} itens, por limite de tempo.`)
     if (r.faltam) linhas.push(`Faltam conferir ${r.faltam} itens alterados; ficam para a próxima conferência.`)
@@ -1523,12 +1552,14 @@ function citadasPeloId() {
 async function mover() {
   if (!coluna || !ids.length) throw new Error('uso: mover "Coluna" IDs')
   const igual = (nome) => nome?.trim().toLowerCase() === coluna.trim().toLowerCase()
+  // card sem responsável fica com quem move (dono do token); com responsável, só troca com --assumir
+  const dono = await jira('GET', '/myself')
   let movidas = 0
   let falhas = 0
   for (const item of citadasPeloId()) {
     const nome = `${item.id} ${item.chave}`
     try {
-      const ver = () => jira('GET', `/issue/${item.chave}?fields=status`)
+      const ver = () => jira('GET', `/issue/${item.chave}?fields=status,assignee`)
       const issue = await ver()
       const { status } = issue.fields
       const de = await nomeDaSituacao(status)
@@ -1551,6 +1582,23 @@ async function mover() {
       }
       movidas++
       console.log(`${nome}: ${de} → ${passagem.para}`)
+      const { assignee } = issue.fields
+      if (assignee && assignee.accountId !== dono.accountId && !assumir) {
+        console.log(`  responsável: continua ${assignee.displayName}`)
+      } else {
+        // o card já mudou de coluna: se a troca de responsável falhar, avisa e não desfaz o movimento
+        try {
+          if (assignee?.accountId === dono.accountId) console.log(`  responsável: já é ${dono.displayName}`)
+          else {
+            if (!simular) await jira('PUT', `/issue/${item.chave}/assignee`, { accountId: dono.accountId })
+            console.log(`  responsável: ${assignee?.displayName ?? 'sem responsável'} → ${dono.displayName}`)
+          }
+        } catch (erro) {
+          if (!erro.status) throw erro
+          falhas++
+          console.log(`  responsável não trocado: ${nome}: ${erro.message}`)
+        }
+      }
     } catch (erro) {
       if (!erro.status) throw erro // sem conexão ou acesso recusado: não adianta seguir
       falhas++
@@ -1603,6 +1651,24 @@ async function atribuir() {
   if (falhas) process.exitCode = 1
 }
 
+// mostra os comentários das histórias citadas, do mais antigo ao mais novo; não escreve nada no Jira nem nos arquivos
+async function comentarios() {
+  if (!ids.length) throw new Error('uso: comentarios IDs')
+  for (const item of citadasPeloId()) {
+    const lista = []
+    for (let inicio = 0; ; inicio += 100) {
+      const r = await jira('GET', `/issue/${item.chave}/comment?orderBy=created&startAt=${inicio}&maxResults=100`)
+      lista.push(...r.comments)
+      if (r.comments.length < 100) break
+    }
+    console.log(`${item.id} ${item.chave}: ${lista.length ? `${lista.length} comentário${lista.length > 1 ? 's' : ''}` : 'sem comentários'}`)
+    for (const c of lista) {
+      const quando = new Date(c.created.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+      console.log(`\n${c.author?.displayName ?? 'autor desconhecido'}, ${quando}:\n${markdown(c.body, new Map()).trim()}`)
+    }
+  }
+}
+
 async function comentar() {
   if (ids.length !== 1 || !arquivoDoComentario) throw new Error('uso: comentar ID arquivo.md')
   const [item] = citadasPeloId()
@@ -1620,7 +1686,7 @@ async function comentar() {
 
 try {
   if (!['acesso', 'listar', 'novidades'].includes(comando)) conferirArquivos()
-  await { acesso, listar, importar, conferir, situacao, trazer, panorama, novidades, publicar, mover, atribuir, comentar }[comando]()
+  await { acesso, listar, importar, conferir, situacao, trazer, panorama, novidades, publicar, mover, atribuir, comentar, comentarios }[comando]()
 } catch (erro) {
   console.log(`parou: ${erro.message}\nCorrija e rode o mesmo comando: o que já foi criado não é duplicado.`)
   process.exitCode = 1

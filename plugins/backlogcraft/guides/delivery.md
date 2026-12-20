@@ -65,4 +65,4 @@ Na raiz do repositório de documentação:
 
 Quando o usuário pergunta como está o desenvolvimento, quem está com o quê, ou o que entra na sprint: `node delivery/publish-jira.mjs panorama [IDs]`. Só lê e não grava nada. Mostre o que responde à pergunta, não a tabela inteira de um projeto grande.
 
-Quando o usuário pede para mover, trocar o responsável ou comentar uma história: `mover "<coluna>" <IDs>`, `atribuir "<nome>" <IDs>` e `comentar <ID> <arquivo.md>`, no mesmo script. Nunca mova, atribua nem comente sem pedido. Mostre o texto do comentário antes de publicar.
+Quando o usuário pede para mover, trocar o responsável ou comentar uma história: `mover "<coluna>" <IDs>`, `atribuir "<nome>" <IDs>` e `comentar <ID> <arquivo.md>`, no mesmo script. Nunca mova, atribua nem comente sem pedido. Mostre o texto do comentário antes de publicar. Para ler o que já foi comentado numa história: `comentarios <IDs>`, que só lê.
