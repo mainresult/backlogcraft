@@ -36,7 +36,7 @@ Se a resposta for **sim**, o link deve existir.
 | De | Para | Onde |
 |---|---|---|
 | Fluxo, tela ou mensagem | Entidade | No texto, na primeira vez em que a entidade é citada |
-| Entidade | Outra entidade | Na seção Relacionamentos Conceituais, na primeira vez em que a outra é citada |
+| Entidade | Outra entidade | Na seção Relacionamentos Conceituais, uma linha por relação, escrita só na direção escolhida (ver o standard de entidade) |
 | Fluxo | Tela | No texto, no passo em que a tela é usada |
 
 - Os links são relativos, dentro do repositório.

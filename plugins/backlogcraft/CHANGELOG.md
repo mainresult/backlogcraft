@@ -7,6 +7,18 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.14.7 — 22/12/2026
+
+**Na skill:**
+
+- **Relacionamentos das entidades em linha curta:** cada relação vira uma linha `- **Texto da ligação** [Outra entidade](Entity-Outra.md)`, com até 4 palavras, sem citar as entidades e sem explicação depois do link. Cada relação é escrita uma vez só, na melhor direção. O que pedir mais que o texto curto vai para uma Regra da Entidade ou um fluxo. Mudaram os standards de entidade e de ligação entre artefatos.
+
+**Num projeto existente:**
+
+1. Atualizar os standards de entidade e de ligação ([ajuste](guides/adjust.md#atualizar-os-standards)). Arquivo não adaptado é substituído pelo novo; arquivo adaptado recebe as mesmas mudanças, mantendo as adaptações.
+2. Opcional: converter os relacionamentos das entidades já escritas, entidade por entidade, levando para uma Regra da Entidade o que a explicação dizia e nenhuma regra ainda diz. Sem converter, nada quebra: o formato novo vale para o que for escrito ou alterado.
+3. Gravar `Versão do BacklogCraft: 0.14.7` na configuração.
+
 ## 0.14.6 — 20/12/2026
 
 **Na skill:**

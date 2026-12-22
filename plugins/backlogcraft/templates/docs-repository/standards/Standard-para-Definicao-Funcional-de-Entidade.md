@@ -215,21 +215,23 @@ Exemplo:
 
 ## Relacionamentos Conceituais
 
-Descrever os relacionamentos da entidade com outras entidades do domínio\.
+Descrever, em linguagem funcional, como a entidade se relaciona com outras entidades do domínio\. É a relação conceitual e funcional, não um modelo ER: sem cardinalidade técnica, sem chaves, sem "1:N"\.
 
-Não utilizar cardinalidade técnica\.
+Cada relação é uma linha de lista, em um formato só:
 
-Preferir linguagem funcional\.
+- **Texto da ligação** [Outra entidade](Entity-Outra.md)
 
-Exemplo:
+- O **texto da ligação** é curto, de até 4 palavras\. Não cita nenhuma das duas entidades: a origem é esta definição e o destino é o link\. Esclarece a relação conceitual e funcional\.
+- O link é a primeira citação da outra entidade e leva à definição dela\.
+- Não há explicação depois do link\. Se a relação pedir mais do que o texto curto, a regra vai em uma **Regra da Entidade** ou em um fluxo, e a relação só a cita\.
 
-Um Empréstimo está associado:
+**Uma direção só\.** Cada relação é escrita uma vez, na entidade de onde ela sai pela melhor direção, mesmo que também exista relação no sentido contrário\. A outra entidade não repete a relação\. A melhor direção é aquela em que o texto sai natural e diz mais sobre o negócio, em geral de quem depende para aquilo de que depende, ou de quem dá origem para o que nasce dele\.
 
-- ao leitor que retirou o livro;
-- ao exemplar emprestado;
-- à biblioteca onde ocorreu\.
+Exemplo, na definição de Empréstimo:
 
-A primeira citação de outra entidade nesta seção é um link para a definição dela\.
+- **Retirado por** [Leitor](Entity-Leitor.md)
+- **Refere-se a** [Exemplar](Entity-Exemplar.md)
+- **Ocorre em** [Biblioteca](Entity-Biblioteca.md)
 
 ## Pontos em aberto
 
