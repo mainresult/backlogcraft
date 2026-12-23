@@ -23,7 +23,7 @@ Antes de escrever ou alterar qualquer épico ou história:
    - Dependência **definida e ainda não construída** não impede: é a ordem de desenvolvimento.
 4. **A história tem algo que a definição não tem?** Aponte e proponha levar para a definição ou tirar da história.
 5. O usuário recusou até a definição mínima? Não escreva aquele item; diga o que falta.
-6. **O item está Ready?** Confira a Definition of Ready (`roadmap/README.md`, seção 6.5). Se não estiver, diga o que falta e trate pela definição; o item fica em **Define** ou **Refine** no pipeline.
+6. **O item está Ready?** Confira a Definition of Ready (`roadmap/README.md`, seção 6.5). Se não estiver, diga o que falta e trate pela definição; o item fica em **Define** ou **Refine** no pipeline. **Definição que só existe numa branch não está Ready:** a história só nasce depois que a branch entra no `main` (`roadmap/README.md`, seção 6.9).
 7. **Cobertura:** no início do delivery de cada assunto, cruze as regras, telas e notificações das definições com o que as histórias citam (`sources` e links). O que estiver definido, sem história e fora do pipeline, proponha incluir no pipeline.
 
 ## 1. Mapa
@@ -50,7 +50,7 @@ Antes de escrever ou alterar qualquer épico ou história:
 
 Só vai à ferramenta o que está `validated` e com `sync` `new` ou `pending`. **Ferramenta** na tabela **A definir** da configuração? Pergunte agora e siga a [seção 5 da preparação](setup.md#5-ferramenta) antes do envio.
 
-Na raiz do repositório de documentação:
+Na raiz do repositório de documentação, **no `main` atualizado** (nunca numa branch de proposta: a chave gravada ficaria só nela e o próximo envio pode duplicar o item na ferramenta). Se o projeto não permite commit direto no `main`, envie numa branch curta e junte no mesmo dia.
 
 1. `node delivery/publish-jira.mjs situacao <IDs>`: só lê. Atualiza a situação das histórias já enviadas, diz com quem estão e avisa o que foi editado na ferramenta. História em **To Do** com outra pessoa: avise e pergunte antes de alterar (processo de delivery, seção 7). Com aviso, siga "Edição feita direto na ferramenta" (processo de delivery, seção 7) antes de enviar.
 2. `node delivery/publish-jira.mjs publicar <IDs> --simular`: mostre ao usuário o que seria criado e atualizado, e o que fica **"fora"**, com o motivo: resolva ou diga o que falta. Os avisos (dúvida em aberto, dependência que não está nos arquivos, texto alterado que continua `sync: ok`) também são mostrados. História **em andamento**: pergunte ao usuário e só então acrescente `--em-andamento`, com o ID dela. História concluída não vai: a mudança vira **Change**. **"não vai"** quer dizer que alguém editou o item na ferramenta: mostre os trechos (`conferir <ID>`) e pergunte, como no passo 1. Nunca use `--sobrescrever` sem o sim do usuário.

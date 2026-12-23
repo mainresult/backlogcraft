@@ -1,6 +1,6 @@
 # Processo da etapa de definição
 
-**Última Atualização:** 16/12/2026  
+**Última Atualização:** 23/12/2026  
 **Situação:** modelo do BacklogCraft. Na preparação, é copiado para o projeto, que passa a usar a sua cópia.
 
 Como o produto é definido: entidades, fluxos, telas, notificações e padrões de interface, ligados entre si. Vale a mesma ordem de precedência do [processo de delivery](../delivery/process.md), seção 1: orientação do usuário na conversa (só para aquela vez), configuração do projeto e, por último, os padrões daqui. Regras **(fixa)** mantêm a definição coerente; regras **(padrão)** valem na falta de outra definição.
@@ -38,6 +38,27 @@ Como escrever cada documento está nos standards da equipe (entidade, fluxo, tel
 - **(padrão)** **Conceito citado e sem definição:** ao definir um assunto, a IA vê que conceitos ele cita (dono, participante, quem usa o produto) e ainda não têm entidade, e propõe os que faltam, a começar por quem está "a definir" na tabela **Quem usa** de `product.md`. Nem tudo vira entidade: o usuário decide, e o motivo fica na tabela.
 - **(padrão)** Validar com protótipo ou mock antes de considerar uma tela validada, quando o projeto tiver protótipo.
 - O usuário pode seguir outra ordem (por exemplo, começar pela tela e extrair as regras depois). A IA acompanha e mantém as camadas no lugar certo.
+
+### 3.1 Definição em andamento: na branch, não na verdade atual
+
+O `main` guarda a **verdade atual**: só o que foi decidido e validado. Uma definição em andamento é uma **proposta**, e pode criar, alterar ou retirar qualquer artefato (entidade, regra, fluxo, tela, notificação, padrão). Por isso ela não é escrita no `main`.
+
+- **(padrão)** **A proposta vive numa branch por assunto.** Nela vale tudo, nos mesmos arquivos de `definitions/`, como se já estivesse decidida: criar, alterar e retirar. Não há cópia nem pasta de rascunho; o que muda aparece na comparação da branch com o `main`. O mock em hipótese fica em `discovery/mocks/`, também na branch.
+- **(padrão)** **O `main` só fica sabendo que ela existe:** um card no Backlog Pipeline (`roadmap/README.md`, seção 6.9) com a etapa, o que falta e o link para a branch. Sem o card, ninguém que esteja no `main` vê a proposta.
+- **(padrão)** **Primeiro o card, depois a branch:** o card é criado no `main` (numa branch curta, juntada na hora, se o projeto não permite editar direto no `main`) antes de abrir a branch da proposta. Assim a IA não precisa voltar ao `main` no meio do trabalho, que é quando o card é esquecido.
+- **(padrão)** **Valida, depois junta:** as dúvidas são resolvidas na branch, e o card acompanha a etapa. Com tudo validado, a branch entra no `main` **inteira**, e o card passa para **Ready**. Uma parte que precise andar sozinha vira outro assunto, com branch e card próprios.
+- **(padrão)** **Duas propostas na mesma entidade:** cada uma na sua branch. A que entra primeiro muda o `main`; a outra traz o `main` para dentro de si e resolve as diferenças antes de entrar. A branch que fica muito tempo aberta recebe o `main` de tempos em tempos, para não ficar para trás.
+- **(padrão)** **Mudança pequena dispensa o card:** quando a decisão é tomada na própria conversa e a branch é juntada no mesmo dia, não há card. Se ficar algo para validar depois, ou para outra pessoa decidir, a proposta ganha card.
+- **(fixa)** **Na branch da proposta só muda a definição.** Os arquivos se dividem em três tipos:
+
+  | Tipo | Arquivos | Onde se altera |
+  |---|---|---|
+  | **Definição** (o que a proposta muda) | `definitions/` (inclusive `product.md` e os Pontos em aberto de cada documento), `discovery/mocks/`, o registro em `archive/` de uma retirada | Na branch da proposta |
+  | **Controle compartilhado** (agenda, pendências, estado) | `roadmap/` (roadmap, Backlog Pipeline e histórico), `delivery/` (mapa, épicos, histórias e o que o envio grava) e outros controles que o projeto acrescente | Só no `main`, direto ou em branch curta juntada no mesmo dia |
+  | **Estrutura do projeto** | Configuração, standards, processos, scripts e versão do BacklogCraft | Em branch própria e curta, sem misturar com uma proposta |
+
+  O ponto em aberto da proposta fica no documento, na branch, e a linha dele vai para a coluna Missing do card, no `main`. Se houver conflito num arquivo de controle ao trazer o `main` para a branch ou ao juntá-la, vale a versão do `main`.
+- **(fixa)** **Épico e história só saem do `main`.** Uma proposta em branch não vira história, nem altera ou reenvia uma história existente. Se a proposta mexe em algo que já virou história, o card é **Change** e a história só muda depois que a branch entra no `main`.
 
 ## 4. Decisões
 

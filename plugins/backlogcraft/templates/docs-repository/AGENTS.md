@@ -38,5 +38,6 @@ Decisão nova vai para a definição na mesma tarefa; o pipeline e o roadmap só
 ## Regras do repositório
 
 - Uma branch por assunto; envio ao repositório remoto só com pedido explícito.
+- **O `main` guarda só o decidido e validado.** Definição em andamento (criar, alterar ou retirar entidade, regra, fluxo, tela…) é escrita numa branch do assunto; no `main` entra apenas um card no `roadmap/backlog-pipeline.md` com o link da branch, criado antes da branch. Na branch da proposta só muda a definição: roadmap, pipeline, delivery e o envio à ferramenta ficam no `main`. Com tudo validado, a branch entra no `main` inteira. Mudança pequena, decidida na conversa e juntada no mesmo dia, dispensa o card. Épico e história só saem do `main`. Detalhes: `definitions/process.md`, seção 3.1.
 - Quem implementa segue as definições e não as altera: lacuna, dúvida ou divergência vira pergunta na história, na ferramenta de gestão.
 - Nunca gravar senha ou token em arquivo.

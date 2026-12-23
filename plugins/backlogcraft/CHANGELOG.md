@@ -7,6 +7,19 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.14.9 — 23/12/2026
+
+**Na skill:**
+
+- **Definição em andamento na branch:** a definição que cria, altera ou retira algo já decidido não é escrita no `main`, que guarda só a verdade validada. Ela vive numa branch por assunto, e o `main` recebe apenas um card no Backlog Pipeline com o link da branch (`definitions/process.md`, seção 3.1, e `roadmap/README.md`, seção 6.9). Validada, a branch entra no `main` inteira e o card passa para Ready. Duas propostas na mesma entidade seguem cada uma na sua branch, e a segunda traz o `main` antes de entrar. Mudança pequena, decidida na conversa e juntada no mesmo dia, dispensa o card. Épico e história só saem do `main`. A Definition of Ready passa a exigir as regras validadas **no `main`**. O card é criado no `main` antes da branch. Na branch da proposta só muda a definição: os controles compartilhados (roadmap, pipeline, delivery) só mudam no `main`, e o envio à ferramenta é feito só a partir do `main` atualizado.
+
+**Num projeto existente:**
+
+1. Copiar a seção 3.1 para o `definitions/process.md` do projeto e a seção 6.9 (e o item 1 da Definition of Ready, 6.5) para o `roadmap/README.md`.
+2. Acrescentar a regra do `main` em "Regras do repositório" do `AGENTS.md` do projeto, e a regra do envio só pelo `main` à seção 7 do `delivery/process.md`.
+3. Definição que já está numa branch sem card: criar o card no pipeline do `main`, com o link da branch.
+4. Gravar `Versão do BacklogCraft: 0.14.9` na configuração.
+
 ## 0.14.8 — 22/12/2026
 
 **Na skill:**

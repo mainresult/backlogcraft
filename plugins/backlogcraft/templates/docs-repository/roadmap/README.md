@@ -1,6 +1,6 @@
 # Processo do roadmap
 
-**Última Atualização:** 16/12/2026  
+**Última Atualização:** 23/12/2026  
 **Situação:** modelo do BacklogCraft. Na preparação, é copiado para o projeto, junto com o [roadmap.md inicial](roadmap.md).
 
 O roadmap é a lista de trabalho de quem define o produto: tudo o que falta fazer ou decidir, para nada ser esquecido. Ele acompanha todas as etapas, do discovery ao delivery.
@@ -101,7 +101,7 @@ Para escolher, compare o software de hoje (o produto, nunca o protótipo) com a 
 
 **(padrão)** Um item está **Ready** quando:
 
-1. As regras que ele usa estão validadas na definição (entidade e, quando houver jornada, fluxo).
+1. As regras que ele usa estão validadas na definição, **no `main`** (entidade e, quando houver jornada, fluxo). Definição só numa branch não conta (6.9).
 2. Se tem interface, as telas estão definidas; se o projeto usa protótipo ou mock, eles estão validados.
 3. As notificações envolvidas estão definidas.
 4. Nenhum ponto em aberto **bloqueia** o item. Ponto em aberto que não bloqueia pode seguir, citado na história.
@@ -131,3 +131,13 @@ O projeto pode mudar a DoR na configuração (`delivery/README.md`).
 - **(fixa)** O histórico **não é lido** a cada sessão: a IA só escreve nele quando um item sai, e só o lê a pedido do usuário ou quando um item volta.
 - **(padrão)** **Limpeza:** ao escrever no histórico, a IA remove as linhas com mais de **6 meses**. O git guarda o que saiu. O projeto pode mudar o prazo na configuração.
 - **(fixa)** O pipeline acompanha a construção do backlog, não a execução: o item sai quando a história é validada, não quando é desenvolvida.
+
+### 6.9 Item cuja definição está numa branch
+
+Quando a definição do item é uma proposta numa branch ([processo de definição](../definitions/process.md), seção 3.1), o `main` ainda não a tem, e o card é o único aviso de que ela existe.
+
+- **(padrão)** O card vai para o pipeline do `main`, com o **Type** que o software pede (6.3) e a **Stage** do momento (em geral **Refine**, quando já está escrita e falta validar).
+- **(padrão)** **Missing** começa com o **link da branch** e diz quem precisa validar e o que falta. **Where defined** aponta para a branch e, quando útil, para a comparação com o `main`.
+- **(fixa)** Vale a Definition of Ready (6.5): ela exige as regras **validadas na definição**, e isso quer dizer **no `main`**. Item com a definição ainda só na branch não passa de **Refine**.
+- **(padrão)** Com a branch juntada ao `main`, o card passa para **Ready**, e o link da branch sai de Missing ("nada").
+- **(padrão)** Se a proposta é descartada, o card sai do pipeline; o que valer a pena guardar vai para `archive/`, e a branch é apagada.

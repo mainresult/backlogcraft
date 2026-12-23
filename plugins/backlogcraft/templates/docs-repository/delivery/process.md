@@ -1,6 +1,6 @@
 # Processo de delivery
 
-**Última Atualização:** 16/12/2026  
+**Última Atualização:** 23/12/2026  
 **Situação:** modelo do BacklogCraft. Cada projeto recebe uma cópia na preparação e passa a usar a sua.
 
 Como um projeto transforma a definição do produto em épicos e histórias e os leva à ferramenta de gestão. O que cada projeto escolhe fica na **configuração do projeto** ([README](README.md) desta pasta). O que é próprio de uma ferramenta fica na **ficha da ferramenta** (`tool-jira.md`, nesta pasta, criada quando a ferramenta é definida). Como escrever cada artefato está nos **standards da equipe**, cujo endereço fica na configuração.
@@ -96,6 +96,7 @@ Os componentes do produto e a forma de dividir épicos e histórias **são desco
 
 Regras fixas, porque é com elas que o repositório e a ferramenta continuam iguais:
 
+- **O envio é feito só a partir do `main` atualizado.** O script grava no cabeçalho a chave e a situação de cada item: enviado de outra branch, isso fica só nela, e o próximo envio pelo `main` pode duplicar o item na ferramenta. Branch de proposta nunca envia (`definitions/process.md`, seção 3.1).
 - `status` de validação (`draft`, `in review`, `validated`) é separado do `sync` (`new`, `pending`, `ok`). **Só o `validated` é enviado.**
 - Mudar texto, título, componentes ou dependências torna o item `pending`; mudar `status`, `open_questions`, `sources`, `priority` ou `type`, não.
 - Mudou uma regra nas definições? As histórias que a têm em `sources` são tratadas conforme a situação delas na ferramenta (abaixo).
