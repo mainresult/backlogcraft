@@ -1,7 +1,7 @@
 {
   "name": "backlogcraft",
   "displayName": "BacklogCraft",
-  "version": "0.14.7",
+  "version": "0.14.8",
   "description": "Da definição do produto ao backlog: escreve a definição (entidades, fluxos, telas, notificações) e, a partir dela, épicos e histórias, e os envia à ferramenta de gestão. Turns a product definition into epics and user stories, synced to Jira. Beta; works in any language, with templates in Portuguese.",
   "author": {
     "name": "Main Result",

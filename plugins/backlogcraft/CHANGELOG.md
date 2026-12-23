@@ -7,6 +7,18 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.14.8 — 22/12/2026
+
+**Na skill:**
+
+- **Fluxo com caminhos, pontos de decisão e diagrama:** a seção de etapas do fluxo separa a etapa (uma ação, com quem faz) do fluxo (o caminho entre as etapas). Traz o catálogo das etapas e, em seguida, o fluxo principal, os fluxos menores (no mesmo documento, quando uma etapa tem outro começo) e as ações a qualquer momento. Cada fluxo tem começo, fim, um diagrama obrigatório em bloco `mermaid` (`flowchart`, ou raias `swimlane-beta` quando o trabalho passa entre atores) e uma tabela dos pontos de decisão (`PD1`…) com os caminhos e a regra. O texto continua sendo a fonte da verdade. Mudou o standard de fluxo.
+
+**Num projeto existente:**
+
+1. Atualizar o standard de fluxo ([ajuste](guides/adjust.md#atualizar-os-standards)). Arquivo não adaptado é substituído pelo novo; arquivo adaptado recebe as mesmas mudanças, mantendo as adaptações.
+2. Fluxos já escritos: acrescentar o diagrama e a tabela dos pontos de decisão a cada um, e converter para `mermaid` o desenho feito com caracteres (`──►`). Fluxo com vários caminhos distintos (por exemplo, entrar e sair) separa o fluxo principal dos menores. Sem converter, nada quebra: a regra vale para o fluxo escrito ou alterado, e não é preciso renumerar etapas já citadas.
+3. Gravar `Versão do BacklogCraft: 0.14.8` na configuração.
+
 ## 0.14.7 — 22/12/2026
 
 **Na skill:**
