@@ -1,6 +1,6 @@
 # Processo da etapa de definição
 
-**Última Atualização:** 23/12/2026  
+**Última Atualização:** 30/12/2026  
 **Situação:** modelo do BacklogCraft. Na preparação, é copiado para o projeto, que passa a usar a sua cópia.
 
 Como o produto é definido: entidades, fluxos, telas, notificações e padrões de interface, ligados entre si. Vale a mesma ordem de precedência do [processo de delivery](../delivery/process.md), seção 1: orientação do usuário na conversa (só para aquela vez), configuração do projeto e, por último, os padrões daqui. Regras **(fixa)** mantêm a definição coerente; regras **(padrão)** valem na falta de outra definição.
@@ -39,26 +39,64 @@ Como escrever cada documento está nos standards da equipe (entidade, fluxo, tel
 - **(padrão)** Validar com protótipo ou mock antes de considerar uma tela validada, quando o projeto tiver protótipo.
 - O usuário pode seguir outra ordem (por exemplo, começar pela tela e extrair as regras depois). A IA acompanha e mantém as camadas no lugar certo.
 
-### 3.1 Definição em andamento: na branch, não na verdade atual
+### 3.1 Como o trabalho anda nas branches
 
-O `main` guarda a **verdade atual**: só o que foi decidido e validado. Uma definição em andamento é uma **proposta**, e pode criar, alterar ou retirar qualquer artefato (entidade, regra, fluxo, tela, notificação, padrão). Por isso ela não é escrita no `main`.
+O `main` guarda a **verdade atual**: só o que foi decidido e validado. O que está em andamento vive numa branch, com tudo o que é dele: a definição, as histórias e o **item do pipeline** (`roadmap/pipeline/<item>.md`), que acompanha o trabalho do começo ao fim. Um script lê o `main` e todas as branches e mostra o quadro completo a qualquer pessoa, em qualquer branch.
 
-- **(padrão)** **A proposta vive numa branch por assunto.** Nela vale tudo, nos mesmos arquivos de `definitions/`, como se já estivesse decidida: criar, alterar e retirar. Não há cópia nem pasta de rascunho; o que muda aparece na comparação da branch com o `main`. O mock em hipótese fica em `discovery/mocks/`, também na branch.
-- **(padrão)** **O `main` só fica sabendo que ela existe:** um card no Backlog Pipeline (`roadmap/README.md`, seção 6.9) com a etapa, o que falta e o link para a branch. Sem o card, ninguém que esteja no `main` vê a proposta.
-- **(padrão)** **Primeiro o card, depois a branch:** o card é criado no `main` (numa branch curta, juntada na hora, se o projeto não permite editar direto no `main`) antes de abrir a branch da proposta. Assim a IA não precisa voltar ao `main` no meio do trabalho, que é quando o card é esquecido.
-- **(padrão)** **Valida, depois junta:** as dúvidas são resolvidas na branch, e o card acompanha a etapa. Com tudo validado, a branch entra no `main` **inteira**, e o card passa para **Ready**. Uma parte que precise andar sozinha vira outro assunto, com branch e card próprios.
-- **(padrão)** **Duas propostas na mesma entidade:** cada uma na sua branch. A que entra primeiro muda o `main`; a outra traz o `main` para dentro de si e resolve as diferenças antes de entrar. A branch que fica muito tempo aberta recebe o `main` de tempos em tempos, para não ficar para trás.
-- **(padrão)** **Mudança pequena dispensa o card:** quando a decisão é tomada na própria conversa e a branch é juntada no mesmo dia, não há card. Se ficar algo para validar depois, ou para outra pessoa decidir, a proposta ganha card.
-- **(fixa)** **Na branch da proposta só muda a definição.** Os arquivos se dividem em três tipos:
+Por que assim: quem trabalha não precisa voltar ao `main` para atualizar o controle; duas equipes mexem em arquivos diferentes, e o git junta sem conflito; e ninguém depende de lembrar para saber o que os outros estão fazendo. **O que você vê na pasta é só a sua branch.** O quadro completo vem do script.
 
-  | Tipo | Arquivos | Onde se altera |
-  |---|---|---|
-  | **Definição** (o que a proposta muda) | `definitions/` (inclusive `product.md` e os Pontos em aberto de cada documento), `discovery/mocks/`, o registro em `archive/` de uma retirada | Na branch da proposta |
-  | **Controle compartilhado** (agenda, pendências, estado) | `roadmap/` (roadmap, Backlog Pipeline e histórico), `delivery/` (mapa, épicos, histórias e o que o envio grava) e outros controles que o projeto acrescente | Só no `main`, direto ou em branch curta juntada no mesmo dia |
-  | **Estrutura do projeto** | Configuração, standards, processos, scripts e versão do BacklogCraft | Em branch própria e curta, sem misturar com uma proposta |
+**O caminho de um item**
 
-  O ponto em aberto da proposta fica no documento, na branch, e a linha dele vai para a coluna Missing do card, no `main`. Se houver conflito num arquivo de controle ao trazer o `main` para a branch ou ao juntá-la, vale a versão do `main`.
-- **(fixa)** **Épico e história só saem do `main`.** Uma proposta em branch não vira história, nem altera ou reenvia uma história existente. Se a proposta mexe em algo que já virou história, o card é **Change** e a história só muda depois que a branch entra no `main`.
+- **(padrão)** **Uma branch só por assunto, da definição às histórias.** A etapa é gravada na branch, seja qual for: nenhuma precisa ser gravada no `main`.
+
+  | Momento | Onde | Etapa do item | O que muda |
+  |---|---|---|---|
+  | 1. Começa a definição | Branch do assunto | Define | Cria o arquivo do item e os documentos de `definitions/` |
+  | 2. Tudo escrito, falta validar | Branch do assunto | Refine | Definição, mocks, item |
+  | 3. Validado pelo usuário e **conferido** (`roadmap/README.md`, seção 6.5) | Branch do assunto | Ready | Item |
+  | 4. Histórias escritas ou alteradas | Branch do assunto | In Backlog | Histórias, épico e item |
+  | 5. Histórias validadas | Branch do assunto | Closed | Item, com a data e as histórias que gerou |
+  | 6. Junção | `main` | Closed | Definição, histórias e item entram juntos |
+  | 7. Envio à ferramenta | `main` atualizado | Closed | Só os campos que o envio grava no cabeçalho das histórias |
+
+- **(padrão)** **A definição pode entrar antes das histórias:** a branch é juntada no momento 3, e as histórias são escritas depois, em outra branch aberta do `main`. Compensa quando o assunto é grande, quando outra equipe precisa da definição ou quando as histórias vão demorar. A IA pode sugerir; a escolha é do usuário.
+- **Na branch vale tudo, nos próprios arquivos**, como se já estivesse decidido: criar, alterar e retirar. Não há cópia nem pasta de rascunho; o que muda aparece na comparação com o `main`.
+- **Item que volta:** se, ao escrever a história, aparecer algo que falta, a etapa volta para Define ou Refine, e a história espera.
+- **Item sem mudança de definição** (em geral, **Fix**) começa no momento 4: a definição já está no `main`.
+- **Mudança pequena**, decidida na conversa e juntada no mesmo dia, dispensa o item, mas não a branch.
+- **Proposta descartada:** a branch é apagada. O que valer a pena guardar vai para `archive/`, no `main`.
+- **(fixa)** Configuração, standards, processos e scripts mudam em branch própria, sem misturar com um assunto do produto.
+
+**Escrever a história e enviar a história são regras diferentes**
+
+- **(fixa)** **Para escrever ou alterar** uma história ou um épico, a definição precisa estar **aceita**: validada pelo usuário e conferida (item em Ready). Ela pode estar no `main` ou na mesma branch em que a história é escrita, **nunca só em outra branch**: a história ficaria separada da sua fonte. História não é escrita direto no `main`: é escrita numa branch e depois juntada.
+- **(fixa)** **Para enviar à ferramenta**, a definição e as histórias precisam estar no `main`, com a junção feita e enviada ao repositório remoto (push). Vale para item novo e para alteração. Na ferramenta, a história aponta para a definição no `main`: enviada antes, quem desenvolve encontra a regra antiga, ou nada. E a chave que o envio grava ficaria só na branch, e o próximo envio criaria o item de novo. O script de envio recusa o que não cumpre isso ([processo de delivery](../delivery/process.md), seção 7).
+- **Definição no `main` não quer dizer que já está no app.** São três informações, em três lugares: o que foi **decidido** está na definição, no `main`; o que está **sendo decidido**, nas branches, lidas pelo script; o que já foi **construído**, na situação das histórias na ferramenta (`tool_status`).
+
+**Definição que muda uma história que já existe:** o item é **Change**, e cada história segue a tabela da seção 7 do processo de delivery. A situação pode mudar enquanto a branch está aberta (uma história em To Do pode ser iniciada nesse meio-tempo): consulte-a antes de alterar a história e **de novo antes de juntar e de enviar**. Se a definição entrou sozinha no `main`, as histórias que citam o que mudou (`node delivery/backlog.mjs cita <documento ou regra>`) são tratadas logo em seguida.
+
+**O script**
+
+- **(fixa)** `node delivery/backlog.mjs branches` roda: ao começar ou retomar o trabalho; antes de abrir uma branch ou de definir um assunto (alguém já está nele?); antes de juntar ao `main`; e quando o usuário pede. Só lê: não troca de branch nem altera arquivo.
+- **(fixa)** Os avisos são resolvidos com o usuário **antes de seguir**. Cada um diz o que fazer. Os que o git não dá, porque junta sem conflito:
+
+  | Aviso | O que fazer |
+  |---|---|
+  | O mesmo item ou documento em duas branches | Dizer quem está mexendo e em quê, e combinar quem junta primeiro. Antes de juntar a segunda, trazer o `main` e **reler o documento inteiro**: duas regras que se contradizem podem ser juntadas sem conflito |
+  | Número repetido de épico, história ou regra | Quem ainda não juntou troca o seu, antes da junção. Para não acontecer, o número novo vem de `node delivery/backlog.mjs proximo-id`, que conta também as outras branches |
+
+- **(padrão)** Dois nomes diferentes para o mesmo assunto o script não reconhece: mostra os dois, e quem percebe é a IA ou o usuário.
+- **(padrão)** Branch que só existe neste computador ninguém mais vê: a IA avisa e a envia só com o sim do usuário.
+
+**Juntar ao `main`**
+
+1. Rodar o script e resolver os avisos.
+2. Trazer o `main` para a branch. Se ele mudou uma definição do assunto enquanto a branch estava aberta, reler essa definição **e as histórias** escritas a partir dela.
+3. Refazer a conferência antes do Ready, se algum documento mudou depois dela.
+4. A branch altera história já enviada (com chave)? Consultar a situação **na ferramenta**, agora: `node delivery/publish-jira.mjs situacao <ID>`. O `tool_status` do arquivo é só a última cópia e pode estar velho. História já iniciada ou concluída: perguntar ao usuário antes de juntar (tabela da seção 7 do processo de delivery).
+5. Juntar a branch **inteira**, com o pedido do usuário. Uma parte que precise andar sozinha vira outro assunto, com branch e item próprios.
+
+**Um arquivo por registro.** (fixa) O que várias pessoas alteram ao mesmo tempo nunca é uma lista num arquivo só. Cada registro tem o seu arquivo, e a lista é montada na hora: `node delivery/backlog.mjs` com `pipeline`, `roadmap`, `mapa` (épicos), `assuntos` (definições por fluxo) ou `registros` (retirados e mocks). A lista montada não é gravada no repositório: gravada, voltaria a dar conflito.
 
 ## 4. Decisões
 
@@ -70,7 +108,7 @@ O `main` guarda a **verdade atual**: só o que foi decidido e validado. Uma defi
   | Decidido | Na definição, mesmo incompleta |
   | Sugestão sem resposta e o que a IA supôs | Em Pontos em aberto, com a própria sugestão (inclusive a de criar ou dividir uma definição) |
   | Fica para depois | No roadmap |
-  | O que falta no item | Na coluna Missing do Backlog Pipeline |
+  | O que falta no item | Em **Missing**, no arquivo do item do pipeline |
 
 - **(fixa)** **Decisão que muda a base** (por exemplo, o produto passa a atender várias empresas) vai para `product.md`. A IA diz o que ela muda e revê o que já foi escrito, antes de seguir.
 - **(fixa)** **Decisão tomada depois volta primeiro à definição.** O que for decidido no delivery ou no desenvolvimento (resposta a uma dúvida, pedido de quem implementa, regra ditada para uma história) é escrito na definição antes de mudar a história.
@@ -103,7 +141,7 @@ O `main` guarda a **verdade atual**: só o que foi decidido e validado. Uma defi
 
 ## 7. Pontos em aberto e roadmap
 
-- **(fixa)** Cada documento tem uma seção para o que está em aberto: o que falta decidir, validar ou resolver (dúvidas, inconsistências entre fontes, itens a validar). Ela se chama **Pontos em aberto** (projetos que já usam outro nome, como "Pendências", mantêm). Cada item tem também uma linha no roadmap ou, se pertence a um item do Backlog Pipeline, aparece na coluna Missing dele ([processo do roadmap](../roadmap/README.md)).
+- **(fixa)** Cada documento tem uma seção para o que está em aberto: o que falta decidir, validar ou resolver (dúvidas, inconsistências entre fontes, itens a validar). Ela se chama **Pontos em aberto** (projetos que já usam outro nome, como "Pendências", mantêm). Cada item tem também uma pendência no roadmap ou, se pertence a um item do Backlog Pipeline, aparece no Missing dele ([processo do roadmap](../roadmap/README.md)).
 - **(fixa)** O que surge durante uma definição e fica para depois vai para o roadmap na mesma tarefa, com prioridade, sem esperar pedido.
 
 ## 8. Retirada
@@ -111,6 +149,6 @@ O `main` guarda a **verdade atual**: só o que foi decidido e validado. Uma defi
 - **(padrão)** Funcionalidade retirada sai das definições e ganha registro em `archive/` (o que era, por que saiu, como funcionava, como refazer). A definição afetada aponta para o registro.
 - **(padrão)** No protótipo, prefira esconder a apagar, para poder voltar atrás.
 
-## 9. Última Atualização
+## 9. Datas
 
-- **(fixa)** Todo documento tem **Última Atualização**, que muda a cada alteração de conteúdo. Alterar só links não muda a data.
+- **(fixa)** As definições **não têm** "Última Atualização" no topo. O git guarda quem mudou, o quê e quando (`git log -1 <arquivo>`), e a data escrita à mão dá conflito toda vez que duas branches mexem no mesmo documento.

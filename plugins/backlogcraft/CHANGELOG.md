@@ -7,6 +7,44 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.15.0 — 30/12/2026
+
+**Na skill:**
+
+- **O trabalho inteiro anda numa branch, e um script mostra todas:** cada item do pipeline é um arquivo em `roadmap/pipeline/`, alterado na branch do assunto, da definição às histórias. Ninguém volta ao `main` para atualizar o controle. `node delivery/backlog.mjs branches` lê o `main` e todas as branches e avisa o que o git não avisa: o mesmo documento em duas branches, número repetido, documento alterado depois da conferência, história que cita definição de outra branch, história que ficou com a regra antiga, item que já pode ser fechado. No Claude Code, roda sozinho ao abrir a sessão. Regras na seção 3.1 do `definitions/process.md`.
+- **Um arquivo por registro:** pipeline, histórico (etapa Closed), pendências do roadmap, ordem dos épicos e registros de mocks deixam de ser listas num arquivo só. As listas são montadas por `backlog.mjs` (`pipeline`, `roadmap`, `mapa`, `assuntos`, `registros`). Duas equipes deixam de ter conflito nesses arquivos.
+- **História nasce de definição aceita, no `main` ou na mesma branch**, e é escrita numa branch. O **envio** à ferramenta só sai do `main` do repositório remoto: o script passa a recusar o que ainda não está lá.
+- **Conferência antes do Ready em três passos:** abrir os documentos e também os mocks, gravar cada lacuna na hora e só então mostrar ao usuário. Os mocks entram em `checked_docs`.
+- **Antes de juntar uma branch que altera história já enviada**, a situação é consultada na ferramenta, e não no arquivo.
+- **Envio repetido:** item novo que já existe na ferramenta com o mesmo título, e cuja chave ainda não chegou aos arquivos, não é criado de novo. O script procura outra vez antes de cada criação e para se outra pessoa estiver enviando.
+- **O ok do envio inclui o commit e o push das chaves** gravadas pelo envio, e só delas.
+- **Conferência antes do Ready** fica no item, em `checked` (data e hora) e `checked_docs`.
+- `proximo-id` conta os números usados nas outras branches; a importação também.
+- Sai a "Última Atualização" do topo das definições: o git guarda a data. Mudaram os standards de entidade, fluxo, tela, notificação, ligação e épico (campo `order`).
+
+**Num projeto existente:** as partes dependem umas das outras; leve todas juntas ou nenhuma.
+
+1. Juntar ou descartar as branches abertas e avisar a equipe.
+2. [Migrar os controles](guides/adjust.md#migrar-os-controles-para-um-arquivo-por-registro): copiar os scripts, simular e converter, com o sim do usuário.
+3. Copiar para o projeto a seção 3.1 e as seções 4, 7 e 9 do `definitions/process.md`; o `roadmap/README.md`; as seções 2, 3, 5 e 7 do `delivery/process.md`; e, no `AGENTS.md`, "Como o trabalho anda nas branches", a tabela "Onde fica cada coisa" e "Regras do repositório". Ajustes próprios do projeto são mantidos.
+4. Acrescentar o comando de início ao `.claude/settings.json` da pasta das sessões ([preparação](guides/setup.md#4-configuração-e-regra-central), seção 4, passo 4).
+5. Atualizar os standards ([ajuste](guides/adjust.md#atualizar-os-standards)).
+6. Quem usa o BacklogCraft Board precisa da versão dele que lê o formato novo.
+7. Gravar `Versão do BacklogCraft: 0.15.0` na configuração.
+
+## 0.14.10 — 30/12/2026
+
+**Na skill:**
+
+- **Conferência antes do Ready:** antes de marcar um item como Ready e antes de juntar a branch da definição, a IA relê os documentos do item e procura o que quem for construir teria de inventar: mensagens de erro, estados vazios e limites; textos em todos os idiomas; conceitos sem entidade; o que só está no mock. O Status e "nenhum ponto em aberto" não bastam. As lacunas são mostradas antes da junção, e a coluna Missing guarda a data e os documentos relidos. Juntar a branch não torna mais o item Ready.
+
+**Num projeto existente:**
+
+1. Copiar para o `roadmap/README.md` do projeto o item 7 e a "Conferência antes do Ready" da seção 6.5, a linha **Missing** da tabela 6.2 e o quarto item da seção 6.9.
+2. Copiar o item "Valida, depois junta" da seção 3.1 do `definitions/process.md` e a regra do `main` em "Regras do repositório" do `AGENTS.md`.
+3. Itens que já estão em Ready: fazer a conferência quando a história for escrita. Não é preciso revisar todos de uma vez.
+4. Gravar `Versão do BacklogCraft: 0.14.10` na configuração.
+
 ## 0.14.9 — 23/12/2026
 
 **Na skill:**

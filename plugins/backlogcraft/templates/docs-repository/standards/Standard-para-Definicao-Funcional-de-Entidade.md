@@ -1,6 +1,6 @@
 # Standard para Definicao Funcional de Entidade
 
-**Owner:** Product Management<br>**Language:** pt\-BR<br>**Última Atualização:** 15/12/2026
+**Owner:** Product Management<br>**Language:** pt\-BR<br>**Última Atualização:** 30/12/2026
 
 # Objetivo
 
@@ -135,15 +135,11 @@ Esses comportamentos pertencem às Histórias de Usuário\.
 
 Toda Definição Funcional da Entidade deverá conter, obrigatoriamente, as seguintes seções:
 
-## Identificação e Atualização
+## Identificação
 
-Toda Definição Funcional de Entidade deverá apresentar, logo após o título da entidade, a informação:
+Toda Definição Funcional de Entidade começa com o título: o nome da entidade\.
 
-**Última Atualização:** \[data\]
-
-A data deve representar a data da última alteração realizada na Definição Funcional da Entidade\.
-
-Sempre que o conteúdo da definição da entidade for alterado, a informação **Última Atualização** deverá ser atualizada para a data da alteração\.
+A definição não traz a data da última alteração: o histórico do repositório \(git\) guarda quem mudou, o quê e quando, e a data escrita à mão dá conflito quando duas pessoas alteram o mesmo documento\.
 
 ## Objetivo
 

@@ -1,7 +1,5 @@
 # <Produto> — a base do produto
 
-**Última Atualização:** dd/mm/aaaa
-
 O que vale para o produto inteiro e serve de base para o resto das definições. **Entra aqui a decisão que muda mais de um assunto;** o que é de um assunto só fica na entidade, no fluxo ou na tela dele. Documento curto: nasce com o que se sabe e cresce com a conversa.
 
 Regra que uma história precisa cumprir fica na entidade ou nas regras de negócio, e este documento aponta para ela.

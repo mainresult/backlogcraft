@@ -64,7 +64,7 @@ Item sem resposta segue o padrão do [processo](../templates/docs-repository/del
 - Quem valida as definições e as histórias.
 - Regras de branch, commit e envio ao repositório remoto.
 - Ritmo do detalhamento: um épico por vez com validação (padrão) ou outro.
-- Definition of Ready: a padrão (regras validadas, telas definidas, mock ou protótipo validado quando houver, notificações definidas, nenhum ponto em aberto bloqueante, dependências identificadas) ou ajustada.
+- Definition of Ready: a padrão (regras validadas, telas definidas, mock ou protótipo validado quando houver, notificações definidas, nenhum ponto em aberto bloqueante, dependências identificadas, conferência feita) ou ajustada.
 
 ## Onde a IA trabalha
 

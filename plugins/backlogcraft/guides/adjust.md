@@ -28,7 +28,7 @@ Só quando o usuário pede. Leia o `README.md` do delivery e mostre uma tabela c
 | **Standards do BacklogCraft atualizados** (projeto com a pasta `standards/`) | Nunca sobrescreva sem o sim do usuário. Siga [Atualizar os standards](#atualizar-os-standards). |
 | **Resposta que estava em A definir** | Grave no lugar dela na configuração e tire a linha da tabela. Se for a ferramenta, siga a [seção 5 da preparação](setup.md#5-ferramenta). |
 | **Organização das pastas** | Avise que mover quebra links na ferramenta e nas definições. Proponha manter os arquivos antigos e adotar a organização nova só para os novos. Se o usuário confirmar a mudança, mova, corrija todos os links e marque as histórias afetadas como pendentes de reenvio. |
-| **Reiniciar uma área ou um assunto** | Pergunte o que fica: definições substituídas vão para `archive/` com registro (o que era, por que saiu); histórias já enviadas ficam na ferramenta até o usuário decidir (retirar, reaproveitar, manter). A nova definição começa pelo [guia de definição](definition.md). O que sai do software vira linha **Removal** no Backlog Pipeline. |
+| **Reiniciar uma área ou um assunto** | Pergunte o que fica: definições substituídas vão para `archive/` com registro (o que era, por que saiu); histórias já enviadas ficam na ferramenta até o usuário decidir (retirar, reaproveitar, manter). A nova definição começa pelo [guia de definição](definition.md). O que sai do software vira item **Removal** no Backlog Pipeline. |
 | **Ritmo, captura pendente, prefixo do título, envio** | Altere a configuração. Vale daqui em diante; o que já foi enviado não muda. |
 | **Atualizar a partir de uma versão nova do BacklogCraft** | Só com o sim do usuário. Siga [Atualizar a versão](#atualizar-a-versão). |
 
@@ -42,6 +42,16 @@ A skill oferece ao [conferir a versão](../SKILL.md#conferir-a-versão). Com o s
 4. **Só então grave a versão** na configuração. Se foi parcial, anote ao lado o que ficou de fora ("0.3.0, parcial: sem X").
 
 Projeto **sem versão**: compare os arquivos dele com os modelos da skill e siga do mesmo jeito. Projeto sem cópia da skill: pule os passos 1 e 3.
+
+### Migrar os controles para um arquivo por registro
+
+Pedido da versão 0.15.0. Troca as listas num arquivo só (pipeline, histórico, roadmap, mapa de épicos, mapa por assunto, índices de `archive/` e dos mocks) por um arquivo por registro.
+
+1. **Só sem propostas abertas:** branch que ainda altera os arquivos antigos daria conflito, e o comando para. Junte ou descarte antes. Todos na equipe precisam saber da troca.
+2. Numa branch própria, copie `delivery/backlog.mjs`, `delivery/publish-jira.mjs` e a pasta `delivery/lib/` da skill nova. Projeto anterior à 0.14, com uma linha por história no mapa: rode antes `node delivery/backlog.mjs migrar`. Faça o commit, com o pedido do usuário.
+3. `node delivery/backlog.mjs migrar-controles --simular --datas`: mostra o que seria feito, sem alterar nada. `--datas` tira a "Última Atualização" das definições. Mostre ao usuário o resultado e os avisos.
+4. Com o sim, o mesmo comando sem `--simular`. Trate cada aviso: links a corrigir, textos que ficaram em `roadmap/roadmap.md` ou `delivery/map-notes.md`, itens sem histórias reconhecidas.
+5. Confira com `pipeline`, `roadmap`, `mapa` e `branches`. Na primeira vez, é normal o script apontar item em Ready sem conferência e item em In Backlog já validado: mostre a lista e combine quando tratar.
 
 ## Atualizar os standards
 

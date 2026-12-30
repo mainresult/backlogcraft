@@ -1,6 +1,6 @@
 # Standard para Definição Funcional de Fluxo
 
-**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 22/12/2026
+**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 30/12/2026
 
 > Versão inicial, extraída da prática do primeiro projeto. Muda com o amadurecimento ou a necessidade.
 
@@ -25,11 +25,10 @@ Uma ação que começa e termina numa tela só é descrita no documento da tela.
 ```markdown
 # Definição Funcional — Fluxo de <Nome>
 
-**Última Atualização:** dd/mm/aaaa
 **Status:** <situação, em texto livre>
 ```
 
-- **Última Atualização** muda a cada alteração de conteúdo (alterar só links não muda, conforme o [Standard para Ligação entre Artefatos de Definição](Standard-para-Ligacao-entre-Artefatos-de-Definicao.md)).
+- O cabeçalho não traz a data da última alteração: o histórico do repositório (git) a guarda, e a data escrita à mão dá conflito quando duas pessoas alteram o mesmo documento.
 - **Status** diz em que ponto o fluxo está, por exemplo "Rascunho", "Em validação no protótipo", "Validado".
 - O projeto pode acrescentar campos (por exemplo, a área do produto).
 

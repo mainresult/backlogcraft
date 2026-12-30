@@ -1,6 +1,6 @@
 # Standard para Definição de Notificação
 
-**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 13/12/2026
+**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 30/12/2026
 
 > Versão inicial, extraída da prática do primeiro projeto (e-mails). Muda com o amadurecimento ou a necessidade.
 
@@ -23,9 +23,10 @@ Nome do arquivo conforme a convenção do projeto, com o nome do evento. A notif
 ```markdown
 # Notificação — <Nome>
 
-**Última Atualização:** dd/mm/aaaa
 **Status:** <situação, em texto livre>
 ```
+
+O cabeçalho não traz a data da última alteração: o histórico do repositório (git) a guarda, e a data escrita à mão dá conflito quando duas pessoas alteram o mesmo documento.
 
 # Seções
 

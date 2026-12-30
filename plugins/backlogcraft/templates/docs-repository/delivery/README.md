@@ -18,8 +18,7 @@ delivery/
   process.md       ← processo de delivery
   tool-jira.md     ← o que é próprio do Jira
   publish-jira.mjs ← envio ao Jira
-  map.md           ← só os épicos: ordem, status calculado, componentes e fonte principal
-  backlog.mjs      ← consultas do backlog (sem argumentos, mostra o uso)
+  backlog.mjs      ← consultas do backlog, do pipeline e das branches (sem argumentos, mostra o uso)
   lib/             ← leitor do repositório, usado pelo envio e pelas consultas
   board.json       ← ordem das colunas do quadro, lida da ferramenta (criado pelo script)
   epics/
@@ -61,7 +60,7 @@ Outros repositórios do projeto e a situação da regra central ("a definição 
 |---|---|---|---|
 | `<produto>-app` | código | pasta das sessões | gravada em dd/mm/aaaa |
 
-Situações: **gravada** (no `AGENTS.md` do repositório), **só local** (no computador de quem não pode alterar o repositório; texto entregue para repassar), **recusada** (com linha em Pontos de atenção do roadmap).
+Situações: **gravada** (no `AGENTS.md` do repositório), **só local** (no computador de quem não pode alterar o repositório; texto entregue para repassar), **recusada** (com pendência em Pontos de atenção do roadmap).
 
 ## Definition of Ready
 
@@ -105,6 +104,8 @@ node delivery/publish-jira.mjs comentarios E01-H01-M   # só lê: mostra autor, 
 
 O acesso vem das variáveis de ambiente do usuário `JIRA_EMAIL` e `JIRA_API_TOKEN` (token pessoal, criado em id.atlassian.com; nunca vai para o repositório). Projeto que usa outra conta tem o próprio par de variáveis, indicado em `credentials`. Como criar e o que fazer quando falha: [tool-jira.md](tool-jira.md), seção Acesso.
 
+**Antes de publicar:** a definição e as histórias precisam estar no `main` do repositório remoto, e a pasta, atualizada. O script recusa ("travado") o que não estiver. O ok para o envio inclui o commit e o push das chaves que ele grava ([process.md](process.md), seção 7).
+
 ## Configuração do script
 
 Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
@@ -116,7 +117,6 @@ Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
   "project": "PRJ",
   "keyField": "key",
   "epicsFolder": "epics",
-  "mapFile": "map.md",
   "components": [
     { "name": "App Mobile", "code": "M", "prefix": "Mobile :: " }
   ],
@@ -131,7 +131,7 @@ Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
 |---|---|---|
 | `site`, `project` | Endereço do Jira e chave do projeto. | obrigatórios |
 | `keyField` | Nome do campo do cabeçalho que guarda a chave do item. | `key` |
-| `epicsFolder`, `mapFile` | Pasta dos épicos e arquivo do mapa, dentro desta pasta. | `epics`, `map.md` |
+| `epicsFolder` | Pasta dos épicos, dentro desta pasta. | `epics` |
 | `components` | Componentes: nome na ferramenta, sigla no identificador e prefixo no título. | nenhum |
 | `fixVersion` | Versão preenchida na criação, com exceções por épico: `{ "name": "1.0", "exceptEpics": ["E20"] }`; definida só pelo usuário. | nenhuma |
 | `pendingCapture` | História com captura pendente: `send` (vai com o pedido visível) ou `block` (não vai). | `send` |

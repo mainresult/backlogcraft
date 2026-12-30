@@ -34,7 +34,8 @@
 // a versão de entrega dos itens novos.
 // "publicar" envia só o que está validated e new ou pending, e confere tudo antes de criar o primeiro item:
 // fica de fora a história sem fonte (sources), com imagem que falta, com componente que não existe no projeto
-// ou de um épico que não vai. História concluída no Jira nunca é reenviada; em andamento, só com
+// ou de um épico que não vai. Nada vai se a definição e as histórias não estiverem no main do repositório
+// remoto, ou se a pasta estiver atrás dele. História concluída no Jira nunca é reenviada; em andamento, só com
 // --em-andamento e o ID dela. "priority" e "type" do arquivo só valem na criação do item: depois, a
 // prioridade é a do Jira. "sent_hash", no cabeçalho, é o resumo do texto enviado: serve para avisar quando o
 // arquivo mudou e continua "sync: ok".
@@ -46,8 +47,9 @@ import { createHash } from 'node:crypto'
 import { existsSync as jaExiste, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, basename, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { readBranches } from './lib/branches.mjs'
 import { updateMapStatus } from './lib/mapstatus.mjs'
-import { frontMatter } from './lib/reader.mjs'
+import { frontMatter, linkedPaths, readProject } from './lib/reader.mjs'
 
 // ---------- argumentos e configuração ----------
 
@@ -1185,6 +1187,10 @@ async function baixarMidias(issue, id, pasta, conhecidas = new Set()) {
 // linha nova na visão geral do mapa, que só tem épicos; a história não vai para o mapa
 function incluirNoMapa(item) {
   if (!ehEpico(item)) return
+  if (!jaExiste(join(delivery, C.mapFile))) { // formato novo: a ordem fica no cabeçalho do épico
+    const ordens = (jaExiste(pastaEpicos) ? andar(pastaEpicos) : []).map((a) => Number(frontMatter(readFileSync(a, 'utf8'))?.field('order')) || 0)
+    return gravarCampos(item, { order: Math.max(0, ...ordens) + 1 })
+  }
   const caminho = join(delivery, C.mapFile)
   const mapa = readFileSync(caminho, 'utf8')
   const nl = mapa.includes('\r\n') ? '\r\n' : '\n'
@@ -1205,7 +1211,7 @@ async function importar() {
   if (!ids.length) throw new Error('diga quais itens importar, pela chave (por exemplo, PRJ-10). Use "listar" para ver os que existem')
   const errada = ids.find((k) => !/^[A-Z][A-Z0-9_]*-\d+$/.test(k))
   if (errada) throw new Error(`"${errada}" não é uma chave da ferramenta (por exemplo, PRJ-10)`)
-  if (!jaExiste(join(delivery, C.mapFile))) throw new Error(`não achei o mapa (${C.mapFile}) em ${delivery}: prepare a pasta de delivery antes`)
+  if (!jaExiste(join(delivery, 'README.md'))) throw new Error(`não achei a configuração em ${delivery}: prepare a pasta de delivery antes`)
 
   const pegar = (chave) => jira('GET', `/issue/${chave}?fields=summary,issuetype,parent,components,status,description,attachment,issuelinks`)
   const grupos = new Map() // chave do épico → { issue, historias }
@@ -1235,7 +1241,10 @@ async function importar() {
   if (semConfig.length) throw new Error(`componentes que não estão na configuração: ${semConfig.join(', ')}. Acrescente-os em "components", com ou sem sigla: a sigla entra no identificador`)
 
   // identificadores novos: depois do maior já usado nos arquivos e no mapa
-  const usados = [...itens.keys(), ...(readFileSync(join(delivery, C.mapFile), 'utf8').match(/\bE\d\d(?:-H\d\d)?\b/g) ?? [])]
+  // número já usado em outra branch também conta: o git juntaria os dois sem avisar
+  const mapa = jaExiste(join(delivery, C.mapFile)) ? readFileSync(join(delivery, C.mapFile), 'utf8').match(/\bE\d\d(?:-H\d\d)?\b/g) ?? [] : []
+  const nasBranches = (await readBranches(dirname(delivery), { config: { ...C, deliveryFolder: basename(delivery) }, fetch: true }).catch(() => null))?.usedIds ?? []
+  const usados = [...itens.keys(), ...mapa, ...nasBranches]
   const maior = (re) => Math.max(0, ...usados.map((i) => Number(i.match(re)?.[1] ?? 0)))
   let ultimoEpico = maior(/^E(\d\d)/)
   const criar = []
@@ -1409,6 +1418,73 @@ function resumo(item) {
   return (ehEpico(item) ? '' : PREFIXOS[item.componentes[0]] ?? '') + item.titulo
 }
 
+// O envio só leva o que já está no main do repositório remoto: na ferramenta, a história aponta para lá, e a
+// chave gravada numa branch se perde (o próximo envio criaria o item de novo). Compara com o main o texto dos
+// itens e as definições; os campos que o próprio envio grava podem estar diferentes. Sem git, nada a conferir.
+function foraDoMain(vao) {
+  if (!vao.length) return []
+  const rodar = (...a) => execFileSync('git', ['-C', dirname(delivery), '-c', 'core.quotepath=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 60000, maxBuffer: 1 << 27, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
+  const git = (...a) => { try { return rodar(...a) } catch { return null } }
+  if (git('rev-parse', '--is-inside-work-tree')?.trim() !== 'true') return []
+  const remoto = Boolean(git('config', '--get', 'remote.origin.url'))
+  if (remoto && git('fetch', '--quiet', 'origin') === null) return ['não foi possível buscar o main no repositório remoto: sem isso, não dá para saber se ele está atualizado']
+  const nomes = remoto ? [git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')?.trim(), 'origin/main', 'origin/master'] : ['main', 'master']
+  const base = nomes.find((n) => n && git('rev-parse', '--verify', '--quiet', `${n}^{commit}`))
+  if (!base) return [`não achei o main ${remoto ? 'no repositório remoto: envie-o antes' : 'neste repositório: faça o primeiro commit antes'}`]
+  const travas = []
+  if (git('merge-base', '--is-ancestor', base, 'HEAD') === null) travas.push(`a pasta aberta está atrás do ${base}: traga as novidades antes`)
+
+  const raizDocs = dirname(delivery)
+  const caminho = (arquivo) => relative(raizDocs, arquivo).replace(/\\/g, '/')
+  const p = readProject(raizDocs, { folder: basename(delivery), config: C })
+  const doEnvio = new RegExp(`^(?:${esc(CHAVE)}|sync|synced_at|sent_hash|tool_status):[^\\n]*\\n`, 'gm')
+  const texto = (t) => {
+    const x = t.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+    const fim = x.indexOf('\n---', 3) + 1
+    return x.slice(0, fim).replace(doEnvio, '') + x.slice(fim)
+  }
+  const mudou = (rel) => {
+    const la = git('show', `${base}:./${rel}`)
+    const aqui = jaExiste(join(raizDocs, rel)) ? readFileSync(join(raizDocs, rel), 'utf8') : null
+    if (la === null || aqui === null) return la !== aqui
+    return rel.startsWith(`${basename(delivery)}/`) ? texto(la) !== texto(aqui) : la.replace(/\r\n/g, '\n') !== aqui.replace(/\r\n/g, '\n')
+  }
+  const lista = (l) => `${l.slice(0, 6).join(', ')}${l.length > 6 ? ` e mais ${l.length - 6}` : ''}`
+
+  const itensFora = vao.filter((i) => mudou(caminho(i.arquivo))).map((i) => i.id)
+  if (itensFora.length) travas.push(`o texto não está no ${base}: ${lista(itensFora)}`)
+
+  // commits que o main não tem: nenhum pode mudar definição nem o texto de épico ou história
+  const pastas = [C.definitionsFolder ?? 'definitions', `${basename(delivery)}/${C.epicsFolder}`]
+  const comCommit = (git('diff', '--name-only', '-z', '--relative', '--no-renames', `${base}...HEAD`, '--', ...pastas) ?? '').split('\0').filter((f) => f.endsWith('.md'))
+  // sem commit: só o que os itens do envio citam
+  const citados = new Set(vao.flatMap((i) => {
+    const item = p.items.find((x) => x.id === i.id)
+    return item ? [...linkedPaths(raizDocs, item), ...item.sources.map((s) => p.resolve(s).doc?.path)] : []
+  }).filter((f) => f?.startsWith(`${pastas[0]}/`)))
+  const ids = new Set(vao.map((i) => caminho(i.arquivo)))
+  const fora = [...new Set([...comCommit, ...citados])].filter((f) => !ids.has(f) && mudou(f))
+  if (fora.length) travas.push(`alterado e ainda fora do ${base}: ${lista(fora)}`)
+  return travas
+}
+
+// Item que outra pessoa já criou e cuja chave ainda não chegou aos arquivos: criar de novo daria dois iguais.
+// Compara o título dos itens do projeto (a história, dentro do mesmo épico) com o que vai ser criado.
+async function jaExistemNoJira(novos, recentes = false) {
+  const achados = new Map()
+  if (!novos.length) return achados
+  const tipos = [C.issueTypes.epic, C.issueTypes.story, C.issueTypes.bug].filter(Boolean).map((t) => `"${t}"`).join(', ')
+  const semArquivo = (await procurar(`project = "${C.project}" AND issuetype in (${tipos})${recentes ? ' AND created >= "-60m"' : ''} ORDER BY created DESC`, 'summary,issuetype,parent')).filter((x) => !itemDaChave(x.key))
+  const igual = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase()
+  for (const i of [...novos].sort((a, b) => ehEpico(b) - ehEpico(a))) {
+    const pai = ehEpico(i) ? null : itens.get(epicoDe(i))?.chave
+    const repetido = semArquivo.find((x) => ehTipoEpico(x) === ehEpico(i) && igual(x.fields.summary) === igual(resumo(i)) && (ehEpico(i) || (pai && x.fields.parent?.key === pai)))
+    if (repetido) achados.set(i, `já existe no Jira com o mesmo título (${repetido.key}), e a chave não está nos arquivos: alguém pode ter acabado de enviar. Traga o main e confira. Se for outro item, mude o título; se for o mesmo, grave "${CHAVE}: ${repetido.key}" no cabeçalho`)
+    else if (!ehEpico(i) && !pai && achados.has(itens.get(epicoDe(i)))) achados.set(i, `o épico ${epicoDe(i)} não vai agora`)
+  }
+  return achados
+}
+
 async function publicar() {
   if (sobrescrever && !ids.length) throw new Error('--sobrescrever exige dizer quais itens, pelos IDs')
   if (versaoArg !== null && (!versaoArg || versaoArg.startsWith('--'))) throw new Error('--versao exige o nome da versão, ou "nenhuma"')
@@ -1430,7 +1506,15 @@ async function publicar() {
       recusados.set(i, `o épico ${epicoDe(i)} ainda não está na ferramenta e não vai agora`)
   }
   for (const [i, m] of recusados) console.log(`fora: ${i.id} (${m})`)
-  const alvo = escolhidos.filter((i) => !recusados.has(i)).sort((a, b) => a.id.localeCompare(b.id))
+  let alvo = escolhidos.filter((i) => !recusados.has(i)).sort((a, b) => a.id.localeCompare(b.id))
+  try {
+    const repetidosNoJira = await jaExistemNoJira(alvo.filter((i) => !i.chave))
+    for (const [i, m] of repetidosNoJira) { recusados.set(i, m); console.log(`fora: ${i.id} (${m})`) }
+    alvo = alvo.filter((i) => !repetidosNoJira.has(i))
+  } catch (erro) {
+    if (!simular) throw erro
+    console.log('aviso: não foi possível conferir se os itens novos já existem no Jira: sem acesso')
+  }
   for (const i of alvo.filter(capturaPendente)) console.log(`aviso: ${i.id} vai com captura pendente no texto`)
   for (const i of alvo.filter((i) => i.duvida)) console.log(`aviso: ${i.id} vai com dúvida em aberto (open_questions)`)
   for (const i of alvo) for (const d of dependenciasPerdidas(i)) console.log(`aviso: ${i.id} depende de ${d}, que não está nos arquivos: o vínculo não será criado`)
@@ -1475,6 +1559,10 @@ async function publicar() {
   const jaCriados = alvo.filter((i) => i.chave)
   if (versaoArg !== null && jaCriados.length) console.log(`aviso: a versão dos itens já criados não muda: ${jaCriados.map((i) => i.id).join(' ')}`)
 
+  const travas = foraDoMain([...alvo, ...reenviar.filter(pronto)].filter(livre))
+  for (const t of travas) console.log(`travado: ${t}`)
+  if (travas.length && !simular) throw new Error('o envio sai do main já atualizado e enviado ao repositório remoto, com a definição e as histórias (process.md, seção 7). Nada foi enviado')
+
   if (simular) {
     console.log(`criar (${novos.length}): ${novos.map((i) => i.id).join(' ')}`)
     const grupos = new Map()
@@ -1494,6 +1582,9 @@ async function publicar() {
   for (const item of novos) {
     const pai = ehEpico(item) ? null : itens.get(epicoDe(item))?.chave
     if (!ehEpico(item) && !pai) throw new Error(`${item.id}: o épico ainda não tem chave`)
+    // de novo, agora: outra pessoa pode estar enviando ao mesmo tempo
+    const repetido = (await jaExistemNoJira([item], true)).get(item)
+    if (repetido) throw new Error(`${item.id}: ${repetido}. O envio parou aqui; o que já foi criado tem a chave gravada`)
     const { key } = await criarNoJira(item, {
       project: { key: C.project },
       issuetype: { name: tipoNoJira(item) },

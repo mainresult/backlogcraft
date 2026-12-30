@@ -12,7 +12,7 @@ Nome do repositório: **`<produto>-product`** (padrão). É o nome do conjunto: 
 | `discovery/` | Criada, também na adoção, com o uso descrito; o conteúdo não é orientado | Material de origem, que varia de produto para produto: briefing ou PRD, entrevistas, estudos de caso, concorrência, diagramas. **Vale menos que as definições.** |
 | `definitions/` | Implantada e orientada | **O que vale:** a base do produto, entidades, fluxos, telas, notificações (e-mail, notificação no aparelho, SMS) e padrões de interface, ligados entre si. Fonte da verdade do produto. Como a etapa funciona: [processo de definição](../templates/docs-repository/definitions/process.md). |
 | `design/` | Opcional | Como o produto parece: `brand/` e design system, o que vale para mais de uma tela. Os mocks não ficam aqui (seção Mocks). Equipe que usa ferramenta externa (Figma, design system pronto) guarda só os links. **Se divergir das definições, vale a definição.** |
-| `roadmap/` | Implantada | O que falta fazer ou decidir, com prioridade e referência de onde está definido, e o **Backlog Pipeline** (o que vai virar backlog), em arquivo próprio com o seu histórico ([processo do roadmap](../templates/docs-repository/roadmap/README.md)). |
+| `roadmap/` | Implantada | O que falta fazer ou decidir, com prioridade e referência de onde está definido, e o **Backlog Pipeline** (o que vai virar backlog), com um arquivo por registro ([processo do roadmap](../templates/docs-repository/roadmap/README.md)). |
 | `delivery/` | Implantada na última etapa | Épicos e histórias, com a configuração, o processo e a ficha da ferramenta ([processo](../templates/docs-repository/delivery/process.md)). |
 | `standards/` | Sempre copiada | Como escrever cada documento ([standards](standards.md)). São os do BacklogCraft, que a equipe adapta ou troca quando quiser. |
 | `archive/` | Criada com modelo, também na adoção, a menos que outra pasta já cumpra o papel | Funcionalidades retiradas do produto (seção abaixo). |
@@ -28,10 +28,10 @@ O que trata do código (análises de refatoração, decisões de arquitetura) fi
 |---|---|---|
 | Hipótese em teste | `discovery/mocks/` | [modelo](../templates/mocks/discovery/README.md) |
 | Aprovado, mantido como referência da tela | `definitions/screens/mocks/`, citado pela tela | [modelo](../templates/mocks/definitions/README.md) |
-| Rejeitado, guardado a pedido do usuário | `discovery/mocks/archive/`, com o motivo no README de `discovery/mocks/` | o de `discovery/mocks/` |
+| Rejeitado, guardado a pedido do usuário | `discovery/mocks/archive/`, com o motivo no registro dele, em `discovery/mocks/` | o de `discovery/mocks/` |
 
 - Um mock testa uma hipótese, por isso nasce em `discovery/`. Validada, a decisão vai para as definições, e o mock vai para `definitions/screens/mocks/` (se fica como referência) ou é apagado. O mock aprovado é anexo da definição da tela, não padrão visual: por isso não fica em `design/`.
-- Mock de hipótese rejeitada é apagado. O README de `discovery/mocks/` mantém a linha dele com o resultado ("descartado em <data>: <por quê>"), e o arquivo continua no histórico do git. Só é guardado se o usuário pedir, em `discovery/mocks/archive/`. Não vai para o `archive/` da raiz: o mock nunca foi parte do produto.
+- Mock de hipótese rejeitada é apagado. O registro dele, em `discovery/mocks/`, fica com o resultado (`discarded`, a data e o porquê), e o arquivo continua no histórico do git. Só é guardado se o usuário pedir, em `discovery/mocks/archive/`. Não vai para o `archive/` da raiz: o mock nunca foi parte do produto.
 - Cada README é criado com o primeiro mock da pasta, a partir do modelo.
 
 ### Archive

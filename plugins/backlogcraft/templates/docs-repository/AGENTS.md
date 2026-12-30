@@ -19,10 +19,10 @@ Sem a skill, leia o processo da etapa: `definitions/process.md`, `roadmap/README
 | O que vale para o produto inteiro | `definitions/product.md`. |
 | O que foi decidido | A definição: `definitions/` (entidades, fluxos, telas, notificações e, quando houver, `business-rules.md`). |
 | O que falta decidir num documento | A seção Pontos em aberto desse documento. |
-| O que vai ser construído, do que ainda está sendo definido até virar história, e o que falta | `roadmap/backlog-pipeline.md`. |
-| Trabalho que não é no software, riscos e ideias | `roadmap/roadmap.md`. |
-| O que já virou backlog | `node delivery/backlog.mjs`, que sem argumentos lista as consultas (resumo, quadro, épico, histórias, citações); mostre a saída como veio. O `delivery/map.md` tem só os épicos. |
-| O que já saiu do pipeline | `roadmap/backlog-pipeline-history.md` (só quando preciso). |
+| O que vai ser construído, do que ainda está sendo definido até virar história, e o que falta | `node delivery/backlog.mjs pipeline`. Cada item é um arquivo em `roadmap/pipeline/`. |
+| Trabalho que não é no software, riscos e ideias | `node delivery/backlog.mjs roadmap`. Cada pendência é um arquivo em `roadmap/pending/`. |
+| O que já virou backlog | `node delivery/backlog.mjs`, que sem argumentos lista as consultas (resumo, mapa, quadro, épico, histórias, citações); mostre a saída como veio. |
+| O que já saiu do pipeline | Itens na etapa Closed: `node delivery/backlog.mjs pipeline --tudo` (só quando preciso). |
 
 **Pedido de resumo, lista, quadro ou situação do backlog:** rode `node delivery/backlog.mjs` e mostre a saída como veio. Não monte tabela própria.
 
@@ -35,9 +35,20 @@ Decisão nova vai para a definição na mesma tarefa; o pipeline e o roadmap só
 - Roadmap: `roadmap/README.md`.
 - Delivery e envio à ferramenta: `delivery/process.md` e a configuração em `delivery/README.md`.
 
+## Como o trabalho anda nas branches
+
+- Cada item do pipeline é um arquivo em `roadmap/pipeline/`, alterado na mesma branch da definição. Não volte ao `main` para atualizar o pipeline.
+- Para saber o que está em andamento, rode `node delivery/backlog.mjs branches`: ele lê o `main` e todas as branches. O que você vê na pasta é só a sua branch.
+- Rode-o ao começar, antes de abrir uma branch e antes de juntar. Resolva os avisos com o usuário antes de seguir. No Claude Code ele roda sozinho ao abrir a sessão; nas outras ferramentas de IA, rode à mão.
+- Antes de marcar Ready, releia os documentos do item e procure o que quem for construir teria de inventar (`roadmap/README.md`, seção 6.5). Status e "nenhum ponto em aberto" não bastam.
+- Escreva a história numa branch, a partir de definição já aceita (item em Ready): a do `main` ou a da própria branch. Envie à ferramenta só depois de tudo estar no `main`.
+- Número novo de épico ou história: `node delivery/backlog.mjs proximo-id`, que conta também as outras branches.
+- Definição no `main` não quer dizer que já está no app.
+- O texto completo está em `definitions/process.md`, seção 3.1. Leia antes de abrir, juntar ou descartar uma branch.
+
 ## Regras do repositório
 
-- Uma branch por assunto; envio ao repositório remoto só com pedido explícito.
-- **O `main` guarda só o decidido e validado.** Definição em andamento (criar, alterar ou retirar entidade, regra, fluxo, tela…) é escrita numa branch do assunto; no `main` entra apenas um card no `roadmap/backlog-pipeline.md` com o link da branch, criado antes da branch. Na branch da proposta só muda a definição: roadmap, pipeline, delivery e o envio à ferramenta ficam no `main`. Com tudo validado, a branch entra no `main` inteira. Mudança pequena, decidida na conversa e juntada no mesmo dia, dispensa o card. Épico e história só saem do `main`. Detalhes: `definitions/process.md`, seção 3.1.
+- Uma branch por assunto; commit e envio ao repositório remoto só com pedido explícito. Única exceção: o "sim" ao envio de histórias à ferramenta de gestão inclui o commit e o push **só das chaves** que o envio grava no cabeçalho delas (`delivery/process.md`, seção 7).
+- **O `main` guarda só o decidido e validado.** O que está em andamento fica numa branch do assunto, como descrito abaixo.
 - Quem implementa segue as definições e não as altera: lacuna, dúvida ou divergência vira pergunta na história, na ferramenta de gestão.
 - Nunca gravar senha ou token em arquivo.

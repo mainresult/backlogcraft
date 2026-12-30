@@ -1,6 +1,9 @@
 // Consultas curtas sobre o backlog e as definições. Só leem.
 
-import { epicState, linkedPaths } from './reader.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { basename, join, relative } from 'node:path'
+import { parseItem } from './branches.mjs'
+import { epicState, frontMatter, linkedPaths, slash, walk } from './reader.mjs'
 
 const MAX = 30
 const done = (s) => s.toolStatus.startsWith('Done')
@@ -143,6 +146,129 @@ export function historias(p, filters, all) {
   return out
 }
 
+// o que está em andamento em cada branch e o que resolver antes de juntar
+export function branches(b, all) {
+  if (!b) return ['esta pasta não é um repositório git com uma branch principal: não há branches a comparar']
+  const day = (iso) => iso.slice(0, 10).split('-').reverse().join('/')
+  const out = []
+  if (b.warnings.length) out.push(`A RESOLVER · ${b.warnings.length}`, ...b.warnings.map((w) => `! ${w.text} → ${w.todo}`), '')
+  if (b.warnings.length) out.push('Resolva com o usuário antes de seguir. Antes de abrir, juntar ou descartar uma branch: definitions/process.md, seção 3.1.', '')
+  if (!b.branches.length) return [...out, `nenhuma branch com definição, pipeline ou histórias em andamento além do ${b.main}`]
+  out.push(`EM ANDAMENTO · ${b.branches.length}`)
+  for (const x of b.branches) {
+    const notes = [x.current ? 'aberta na pasta' : '', x.uncommitted ? 'alterações sem commit' : '', x.unpushed ? 'não enviada' : ''].filter(Boolean).join(', ')
+    out.push(`${x.name} (${day(x.date)}${notes ? `; ${notes}` : ''})`)
+    for (const i of x.items) out.push(`  ${(i.gone ? 'retirado' : i.stage || '—').padEnd(10)} ${i.item}`)
+    const files = [...x.definitions, ...x.delivery].map((f) => f.path)
+    if (files.length) out.push(`  ${files.slice(0, all ? undefined : 3).join(', ')}${!all && files.length > 3 ? ` e mais ${files.length - 3}` : ''}`)
+  }
+  return out
+}
+
+// aviso do início da sessão: curto, e em silêncio quando não há nada em andamento nem a resolver
+export function inicio(b) {
+  if (!b || (!b.warnings.length && !b.branches.length)) return []
+  const out = ['BacklogCraft: o que está em andamento nas branches (a pasta aberta mostra só a branch atual).']
+  out.push(...b.warnings.slice(0, 8).map((w) => `! ${w.text} → ${w.todo}`))
+  if (b.warnings.length > 8) out.push(`! e mais ${b.warnings.length - 8} avisos`)
+  for (const x of b.branches.slice(0, 10)) {
+    const live = x.items.filter((i) => !i.gone)
+    const what = `${live.slice(0, 3).map((i) => `${fit(i.item, 60).trimEnd()} [${i.stage || '—'}]`).join('; ')}${live.length > 3 ? ` e mais ${live.length - 3}` : ''}` || `${x.definitions.length} definições, ${x.delivery.length} épicos e histórias`
+    out.push(`- ${x.name}${x.current ? ' (aberta na pasta)' : ''}: ${what}`)
+  }
+  if (b.branches.length > 10) out.push(`- e mais ${b.branches.length - 10} branches`)
+  out.push('Detalhes: node delivery/backlog.mjs branches. Regras: definitions/process.md, seção 3.1.')
+  return out
+}
+
+const PRIORITIES = ['High', 'Medium', 'Low']
+const STAGES = ['In Backlog', 'Ready', 'Refine', 'Define', 'Closed']
+const rank = (list, value) => (list.indexOf(value) + 1 || list.length + 1)
+const brief = (text) => fit(text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' '), 110).trimEnd()
+const files = (root, ...folder) => walk(join(root, ...folder)).filter((f) => !/^readme\.md$/i.test(basename(f)))
+
+// a fila do que vai virar backlog, com os itens de todas as branches, na ordem de trabalho
+export function pipeline(p, b, all) {
+  const found = b?.usesItems ? b.items : files(p.root, 'roadmap', 'pipeline').map((f) => ({ ...parseItem(readFileSync(f, 'utf8'), slash(relative(p.root, f))), branch: '' }))
+  const open = found.filter((i) => all || i.stage !== 'Closed')
+  if (!open.length) return [existsSync(join(p.root, 'roadmap', 'backlog-pipeline.md')) ? 'o pipeline está no formato antigo (roadmap/backlog-pipeline.md): leia o arquivo, ou migre com "migrar-controles"' : 'o pipeline está vazio']
+  open.sort((x, y) => rank(PRIORITIES, x.priority) - rank(PRIORITIES, y.priority) || rank(STAGES, x.stage) - rank(STAGES, y.stage) || x.item.localeCompare(y.item))
+  // o que vem antes fica em cima, seja qual for a prioridade
+  const name = (i) => basename(i.path, '.md')
+  const ordered = []
+  const place = (i, path = []) => {
+    if (ordered.includes(i) || path.includes(i)) return
+    for (const before of open.filter((x) => i.after.includes(name(x)))) place(before, [...path, i])
+    ordered.push(i)
+  }
+  open.forEach((i) => place(i))
+  const count = STAGES.slice(0, 4).reverse().map((s) => `${open.filter((i) => i.stage === s).length} ${s}`).join(' · ')
+  return [count, ...ordered.flatMap((i) => [
+    `${(i.stage || '—').padEnd(10)} ${(i.priority || '—').padEnd(6)} ${(i.type || '—').padEnd(7)} ${i.item}${i.branch ? `  [${i.branch}]` : ''}`,
+    ...(i.missing && i.stage !== 'Closed' ? [`           falta: ${all ? i.missing : brief(i.missing)}`] : []),
+  ])]
+}
+
+// pendências que não são trabalho no software: um arquivo cada, agrupadas pela seção
+export function roadmap(p, all) {
+  const found = files(p.root, 'roadmap', 'pending').map((f) => {
+    const fm = frontMatter(readFileSync(f, 'utf8'))
+    return { path: slash(relative(p.root, f)), item: fm?.title('item') || basename(f, '.md'), section: fm?.title('section') || 'Sem seção', priority: fm?.field('priority') ?? '', body: (fm?.body ?? '').replace(/^\s*\*\*Missing:\*\*\s*/, '').split(/^\*\*Where defined:\*\*/m)[0].trim() }
+  })
+  if (!found.length) return [existsSync(join(p.root, 'roadmap', 'roadmap.md')) ? 'as pendências estão no formato antigo (roadmap/roadmap.md): leia o arquivo, ou migre com "migrar-controles"' : 'nenhuma pendência no roadmap']
+  const first = ['Próximos', 'Pendências do discovery', 'Protótipo', 'Pontos de atenção futuros', 'Ideias para evolução do produto']
+  const sections = [...new Set(found.map((i) => i.section))].sort((a, b) => rank(first, a) - rank(first, b) || a.localeCompare(b))
+  return sections.flatMap((s) => {
+    const list = found.filter((i) => i.section === s).sort((a, b) => rank(PRIORITIES, a.priority) - rank(PRIORITIES, b.priority) || a.item.localeCompare(b.item))
+    return ['', `${s} · ${list.length}`, ...list.flatMap((i) => [`${(i.priority || '—').padEnd(6)} ${i.item}  (${i.path})`, ...(all && i.body ? [`       ${i.body}`] : [])])]
+  }).slice(1)
+}
+
+// épicos na ordem de desenvolvimento, com o status calculado das histórias
+export function mapa(p) {
+  const epics = p.items.filter((i) => i.isEpic && i.status !== 'removed').sort((a, b) => (a.order || 1e6) - (b.order || 1e6) || a.id.localeCompare(b.id))
+  if (!epics.length) return ['não há épicos']
+  return ['Ordem | Épico | Status | Componentes | Fonte principal', ...epics.map((e) => {
+    const own = [...new Set(storiesOf(p, e.id).flatMap((s) => s.components))]
+    const state = epicState(storiesOf(p, e.id))
+    return [e.order || '—', `${e.id} ${e.title}`, state === 'sem histórias' ? '—' : state, code(p, { components: own.length ? own : e.components }), e.sources.join('; ') || '—'].join(' | ')
+  }), 'O status é calculado das histórias: não é o do épico na ferramenta de gestão.']
+}
+
+// onde está cada assunto: cada fluxo com o que ele liga e os épicos que o citam; no fim, o que nenhum fluxo liga
+export function assuntos(p) {
+  const docs = p.definitions.filter((d) => ['entity', 'flow', 'screen', 'notification'].includes(d.type))
+  const byPath = new Map(docs.map((d) => [d.path, d]))
+  const epicsOf = (doc) => [...new Set(p.items.filter((i) => i.status !== 'removed' && i.sources.some((s) => p.resolve(s).doc?.path === doc.path)).map((i) => i.epic))].sort()
+  const used = new Set()
+  const out = []
+  for (const flow of docs.filter((d) => d.type === 'flow')) {
+    const linked = [...new Set(linkedPaths(p.root, flow))].map((x) => byPath.get(x)).filter((d) => d && d.type !== 'flow')
+    for (const d of linked) used.add(d.path)
+    out.push(`${flow.stem}${epicsOf(flow).length ? ` · ${epicsOf(flow).join(' ')}` : ''}`)
+    for (const [type, label] of [['entity', 'entidades'], ['screen', 'telas'], ['notification', 'notificações']]) {
+      const names = linked.filter((d) => d.type === type).map((d) => d.stem)
+      if (names.length) out.push(`  ${label}: ${names.join(', ')}`)
+    }
+  }
+  const loose = docs.filter((d) => d.type !== 'flow' && !used.has(d.path))
+  if (loose.length) out.push('Sem fluxo que os ligue', ...loose.map((d) => `  ${d.stem}${epicsOf(d).length ? ` · ${epicsOf(d).join(' ')}` : ''}`))
+  return out.length ? out : ['não há definições']
+}
+
+// o que saiu do produto (archive/) e os mocks em hipótese, descartados ou guardados
+export function registros(p) {
+  const removed = files(p.root, 'archive').map((f) => {
+    const text = readFileSync(f, 'utf8')
+    return `${basename(f, '.md')}: ${text.match(/^# (.+)$/m)?.[1].trim() ?? ''}${text.match(/^\*\*Retirada em:\*\*\s*(.+?)\s*$/m) ? ` (${text.match(/^\*\*Retirada em:\*\*\s*(.+?)\s*$/m)[1]})` : ''}`
+  })
+  const mocks = files(p.root, 'discovery', 'mocks').map((f) => {
+    const fm = frontMatter(readFileSync(f, 'utf8'))
+    return fm && `${(fm.field('result') || 'testing').padEnd(10)} ${fm.title('mock') || basename(f, '.md')}${fm.field('date') ? ` (${fm.field('date')})` : ''}: ${brief(fm.body.trim())}`
+  }).filter(Boolean).sort()
+  return [`Retirado do produto · ${removed.length}`, ...removed, '', `Mocks · ${mocks.length}`, ...mocks]
+}
+
 // quem cita um documento ou uma regra: definições (link ou "Nome.RE01" no texto) e histórias
 export function cita(p, text, all) {
   const { doc, rules, how } = p.resolve(text)
@@ -162,11 +288,9 @@ export function cita(p, text, all) {
   ]
 }
 
-export function proximoId(p, epic) {
-  if (!epic) {
-    const n = Math.max(0, ...p.items.map((i) => Number(i.epic.slice(1))))
-    return [`E${String(n + 1).padStart(2, '0')}`]
-  }
-  const n = Math.max(0, ...storiesOf(p, epic).map((i) => Number(i.id.match(/-H(\d\d)/)?.[1] ?? 0)))
-  return [`${epic}-H${String(n + 1).padStart(2, '0')}`]
+// o próximo número livre, contando também o que já foi usado nas outras branches
+export function proximoId(p, epic, used = []) {
+  const ids = [...p.items.map((i) => i.id), ...used]
+  const next = (re) => String(Math.max(0, ...ids.map((id) => Number(id.match(re)?.[1] ?? 0))) + 1).padStart(2, '0')
+  return [epic ? `${epic}-H${next(new RegExp(`^${epic}-H(\\d+)`))}` : `E${next(/^E(\d+)/)}`]
 }

@@ -47,8 +47,8 @@ Ordem de precedência para os padrões:
 
 ## 2. Pasta de delivery
 
-- **(fixa)** O projeto tem uma pasta de delivery que **espelha a ferramenta de gestão**: um arquivo por épico, um por história e um mapa dos épicos.
-- **(fixa)** O **resumo é a porta de entrada** (`node delivery/backlog.mjs resumo`, e `epico <ID>`). O mapa tem só os épicos: ordem, status, componentes e fonte principal. Chave, sincronização e situação ficam só no cabeçalho de cada arquivo. Para trabalhar numa história, ler o arquivo dela, não a pasta inteira. A coluna **Status** do mapa é calculada das histórias e gravada só pelo script (o envio a refaz; depois de criar ou alterar o cabeçalho de uma história, roda-se `backlog.mjs mapa`). **Não é o status do épico na ferramenta de gestão**, e a IA explica a diferença a quem confundir.
+- **(fixa)** O projeto tem uma pasta de delivery que **espelha a ferramenta de gestão**: um arquivo por épico e um por história.
+- **(fixa)** O **resumo é a porta de entrada** (`node delivery/backlog.mjs resumo`, e `epico <ID>`). Os épicos, na ordem de desenvolvimento, com o status e a fonte principal: `node delivery/backlog.mjs mapa`. Essa lista é **montada na hora** e não é gravada: a ordem fica no campo `order` do cabeçalho do épico, e a fonte principal, em `sources`. Mudar `order` ou `sources` não torna o épico `pending`. Chave, sincronização e situação ficam só no cabeçalho de cada arquivo. Para trabalhar numa história, ler o arquivo dela, não a pasta inteira. O status do épico nessa lista é calculado das histórias: **não é o status do épico na ferramenta de gestão**, e a IA explica a diferença a quem confundir.
 - **(fixa)** Cada arquivo é a cópia do texto do item na ferramenta. **O texto só muda no repositório**; a ferramenta recebe cópia.
 - **(fixa)** A pasta define **o que** precisa ser feito. **Como** fazer (stack, banco, arquitetura) é decisão de quem desenvolve.
 
@@ -56,7 +56,7 @@ Ordem de precedência para os padrões:
 
 Os componentes do produto e a forma de dividir épicos e histórias **são descobertos na preparação**. Os componentes podem ser apps, módulos, sistemas ou nenhum. A IA sempre pergunta quais são, porque os nomes são de cada projeto. O que tem padrão é a forma de dividir.
 
-- **(fixa)** Épico e história têm identificador estável, usado no nome do arquivo e nas citações. Item retirado não libera o número: o arquivo fica, só com o cabeçalho e `status: removed`.
+- **(fixa)** Épico e história têm identificador estável, usado no nome do arquivo e nas citações. O número novo vem de `node delivery/backlog.mjs proximo-id [épico]`, que conta também o que já foi usado nas outras branches: dois épicos com o mesmo número são juntados pelo git sem aviso. Item retirado não libera o número: o arquivo fica, só com o cabeçalho e `status: removed`.
 - **(padrão)** Formatos `E05` para épico e `E05-H03` para a capacidade (standards de épico e de história da equipe).
 - **(padrão)** **Uma história por componente.** A capacidade guarda o número, e cada componente tem a sua história, com uma sigla de sufixo (`E05-H03-M`). Assim quem desenvolve trabalha um repositório de cada vez, e cada história tem andamento e "pronto" próprios.
 - **(padrão)** **Sem componente de backend.** A história diz o que o componente faz; o backend que isso exige é parte do como, e vai junto com a primeira história da capacidade a ser feita. Projetos com muito trabalho sem tela (API para terceiros, integrações, rotinas) podem definir um componente próprio para isso na preparação.
@@ -68,18 +68,19 @@ Os componentes do produto e a forma de dividir épicos e histórias **são desco
 | Fase | O que acontece |
 |---|---|
 | 0. Preparação | A IA examina o projeto, propõe a configuração e confirma com o usuário; o resultado fica no [README](README.md) desta pasta. |
-| 1. Mapa | Épicos com ordem, componentes e fonte principal no mapa; cada história como arquivo só com o cabeçalho (`status: planned`). Validado antes da Fase 2. |
+| 1. Mapa | Épicos com ordem, componentes e fonte principal no cabeçalho; cada história como arquivo só com o cabeçalho (`status: planned`). Validado antes da Fase 2. |
 | 2. Detalhamento | Épicos e histórias escritos e validados (seção 5). |
 | 3. Sincronização | Envio à ferramenta do que está validado (seção 7). |
 
 ## 5. Detalhamento
 
-0. **(padrão)** Só vira história o que está **Ready** no Backlog Pipeline (`roadmap/backlog-pipeline.md`), isto é, atende à Definition of Ready do projeto ([processo do roadmap](../roadmap/README.md), seção 6). Falta de definição, do item ou daquilo de que ele depende, é tratada antes, pela seção 0. Nas outras faltas (um mock a validar, uma captura), o usuário pode pedir para escrever antes: a IA avisa o que falta e registra na história.
+0. **(padrão)** Só vira história o que está **Ready** no Backlog Pipeline, isto é, atende à Definition of Ready do projeto ([processo do roadmap](../roadmap/README.md), seção 6). Falta de definição, do item ou daquilo de que ele depende, é tratada antes, pela seção 0. Nas outras faltas (um mock a validar, uma captura), o usuário pode pedir para escrever antes: a IA avisa o que falta e registra na história.
+0a. **(fixa)** Épico e história são escritos **numa branch**, nunca direto no `main`, a partir de definição aceita que está no `main` ou na mesma branch ([processo de definição](../definitions/process.md), seção 3.1).
 1. **(padrão)** **Um épico por vez**, na ordem do mapa, com **parada para validação** antes do próximo. O usuário pode pedir mais de um de uma vez.
-2. Ler o mapa, o `epico <ID>`, a configuração e só as fontes do épico em trabalho.
+2. Ler o `mapa`, o `epico <ID>`, a configuração e só as fontes do épico em trabalho.
 3. Escrever o épico e as histórias com `status: in review` e `sync: new`, no arquivo da história planejada.
 4. Ajustes de formato pedidos num épico valem para os seguintes.
-5. Validado: `status: validated` e commit local, sem envio ao repositório remoto até o pedido.
+5. Validado: `status: validated`. Commit, junção ao `main` e envio ao repositório remoto, só a pedido.
 6. **(fixa)** **Lacuna ou contradição nas fontes vira dúvida registrada** na história (`open_questions: true`) e aviso ao usuário, nunca regra inventada. A dúvida é escrita no texto da própria história, não só no épico. Se quem for construir teria de inventar a resposta, a história espera. A resposta do usuário entra primeiro na definição (seção 0).
 
 ## 6. Fontes e citações
@@ -96,7 +97,11 @@ Os componentes do produto e a forma de dividir épicos e histórias **são desco
 
 Regras fixas, porque é com elas que o repositório e a ferramenta continuam iguais:
 
-- **O envio é feito só a partir do `main` atualizado.** O script grava no cabeçalho a chave e a situação de cada item: enviado de outra branch, isso fica só nela, e o próximo envio pelo `main` pode duplicar o item na ferramenta. Branch de proposta nunca envia (`definitions/process.md`, seção 3.1).
+- **O envio sai do `main` atualizado**, com a definição e as histórias já juntadas e enviadas ao repositório remoto. Vale para item novo e para alteração. O script confere e recusa ("travado") quando a pasta está atrás do `main` remoto, quando o texto do que vai ainda não está lá ou quando há definição ou história alterada fora dele. Por quê: na ferramenta, a história aponta para a definição no `main`; e a chave gravada numa branch fica só nela, e o próximo envio criaria o item de novo.
+- **Ordem do envio:** história validada, junção no `main` e push, simulação, ok do usuário, envio, commit e push das chaves.
+- **O ok do usuário para o envio inclui o commit e o push das chaves**, sem nova pergunta, e a IA diz isso ao pedir o ok. Vai só o que o script gravou no cabeçalho dos épicos e das histórias (chave, `sync`, data, `sent_hash` e situação). Texto, definição e qualquer outra alteração continuam esperando pedido. É a única exceção à regra de commit e push só com pedido: a chave que fica num computador só faz outra pessoa criar o mesmo item de novo. Projeto com `main` protegido: branch curta, juntada na hora.
+- **Item já criado por outra pessoa:** antes de criar, o script procura no Jira um item com o mesmo título (a história, dentro do mesmo épico) cuja chave não está nos arquivos, e não o cria de novo. Repete a procura antes de cada criação e para se outra pessoa estiver enviando. Dois envios no mesmo segundo ainda podem escapar: combine quem envia.
+- **Conflito em `tool_status`** ao trazer o `main`: aceite qualquer um dos lados e rode `situacao`. A ferramenta é a dona do dado.
 - `status` de validação (`draft`, `in review`, `validated`) é separado do `sync` (`new`, `pending`, `ok`). **Só o `validated` é enviado.**
 - Mudar texto, título, componentes ou dependências torna o item `pending`; mudar `status`, `open_questions`, `sources`, `priority` ou `type`, não.
 - Mudou uma regra nas definições? As histórias que a têm em `sources` são tratadas conforme a situação delas na ferramenta (abaixo).
@@ -115,7 +120,7 @@ Regras fixas, porque é com elas que o repositório e a ferramenta continuam igu
 | Versão de entrega | Configuração até a criação; depois, ferramenta | Vai só na criação do item. O envio não a altera depois |
 | Etiquetas e comentários | Ferramenta | Não são copiados |
 
-- **(padrão)** `priority` vem da coluna Priority do Backlog Pipeline quando a história é escrita. `type: bug` pode ser usado na história de um item **Fix**; sem isso, todo item é história.
+- **(padrão)** `priority` vem do campo `priority` do item do Backlog Pipeline quando a história é escrita. `type: bug` pode ser usado na história de um item **Fix**; sem isso, todo item é história.
 - **(padrão)** A IA pode apontar uma história que parece grande demais e propor a divisão. A estimativa é de quem desenvolve: a IA não estima.
 - **(padrão)** Ferramenta sem campo de componente pode representá-lo por etiqueta.
 

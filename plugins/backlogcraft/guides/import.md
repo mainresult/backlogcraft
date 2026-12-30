@@ -30,9 +30,9 @@ O objetivo é que cada história, nova ou antiga, tenha a definição que a sust
 3. **Fontes que divergem viram pergunta**, nunca escolha da IA. Mostre o que cada fonte diz:
    - documento diz uma coisa, história outra: qual vale?
    - história pedia uma coisa, o código faz outra: o código está errado (vira defeito a corrigir) ou a decisão mudou (a definição registra o que o código faz)?
-   - nenhuma fonte responde: ponto em aberto no documento e linha no roadmap.
+   - nenhuma fonte responde: ponto em aberto no documento e pendência no roadmap.
 4. **Tire as dúvidas aos poucos**, agrupadas por assunto, sem uma pergunta por vez nem uma lista enorme.
-5. A decisão do usuário é escrita na definição. Divergência em que o software está errado vira linha **Fix** no Backlog Pipeline (`roadmap/backlog-pipeline.md`; regras em `roadmap/README.md`, seção 6), já em **Ready**; se a decisão mudou a regra de algo construído, a linha é **Change**. O que falta construir vira **New**. Toda linha nasce com a prioridade proposta.
+5. A decisão do usuário é escrita na definição. Divergência em que o software está errado vira item **Fix** no Backlog Pipeline (um arquivo em `roadmap/pipeline/`; regras em `roadmap/README.md`, seção 6), já em **Ready**; se a decisão mudou a regra de algo construído, o item é **Change**. O que falta construir vira **New**. Todo item nasce com a prioridade proposta.
 
 ## 4. Ligar as histórias
 
@@ -48,5 +48,5 @@ A importação passa uma vez por assunto. Depois de validada, a definição não
 ## 5. Validar e seguir
 
 1. Mostre o assunto completo (definições, perguntas respondidas, pontos em aberto, histórias ligadas) e pare para validação.
-2. Atualize o mapa por assunto das definições e o roadmap.
+2. Atualize o roadmap.
 3. Combine o próximo assunto.

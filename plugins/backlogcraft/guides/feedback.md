@@ -13,7 +13,7 @@ Quando usar: chegou uma dúvida, um comentário ou uma decisão de quem implemen
    - mostre a pergunta, as opções que vê e o impacto em outras histórias;
    - com a decisão, atualize primeiro a definição ([definition.md](definition.md)), em todos os documentos afetados;
    - depois trate a história e as outras que citam a regra conforme a situação de cada uma na ferramenta (processo de delivery, seção 7): pedido é ajustado e fica `sync: pending`; em desenvolvimento, decisão do usuário; pronta, vira **Change**;
-   - se a mudança atinge algo **já construído**, crie a linha **Change** no Backlog Pipeline (`roadmap/backlog-pipeline.md`; regras em `roadmap/README.md`, seção 6); se o software está errado em relação à definição, a linha é **Fix**, já em **Ready**.
+   - se a mudança atinge algo **já construído**, crie o item **Change** no Backlog Pipeline (um arquivo em `roadmap/pipeline/`; regras em `roadmap/README.md`, seção 6); se o software está errado em relação à definição, o item é **Fix**, já em **Ready**.
 4. **Peça uma confirmação** para a definição e as histórias juntas.
 5. **Reenvie** pelo roteiro de envio ([delivery.md](delivery.md), seção 3).
 6. **Ofereça responder na história**, com a decisão e o link da definição. Mostre o texto e, com o sim, publique pelo script: `node delivery/publish-jira.mjs comentar <ID> <arquivo.md>` ([ficha da ferramenta](../templates/docs-repository/delivery/tool-jira.md#envio)). O link só abre depois que a definição foi enviada ao repositório remoto.

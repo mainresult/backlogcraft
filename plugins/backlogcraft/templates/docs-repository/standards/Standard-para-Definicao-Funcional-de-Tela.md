@@ -1,6 +1,6 @@
 # Standard para Definição Funcional de Tela
 
-**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 13/12/2026
+**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 30/12/2026
 
 > Versão inicial, extraída da prática do primeiro projeto. Muda com o amadurecimento ou a necessidade.
 
@@ -15,10 +15,10 @@ Cada tela tem o seu documento. O que vale para mais de uma tela fica no document
 ```markdown
 # Tela — <Nome>
 
-**Última Atualização:** dd/mm/aaaa
 **Status:** <situação, em texto livre>
 ```
 
+- O cabeçalho não traz a data da última alteração: o histórico do repositório (git) a guarda, e a data escrita à mão dá conflito quando duas pessoas alteram o mesmo documento.
 - **Status** diz em que ponto a tela está, por exemplo "Rascunho", "Em validação no protótipo", "Validada".
 - O projeto pode acrescentar campos (por exemplo, a área do produto).
 

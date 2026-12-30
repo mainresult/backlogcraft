@@ -2,17 +2,17 @@
 
 Como escrever cada documento deste repositório, para que todos, pessoas e IAs, escrevam do mesmo jeito. Antes de escrever ou revisar um documento, leia o standard do tipo dele, no lugar que a configuração (`delivery/README.md`, seção Standards) indica.
 
-**Origem:** BacklogCraft, standards de 22/12/2026 (`858c971`)
+**Origem:** BacklogCraft, standards de 30/12/2026 (`9e058f8`)
 
 | Documento | Standard | Assinatura de origem |
 |---|---|---|
-| Entidade | [Definição Funcional de Entidade](Standard-para-Definicao-Funcional-de-Entidade.md) | `346872101b9f` |
+| Entidade | [Definição Funcional de Entidade](Standard-para-Definicao-Funcional-de-Entidade.md) | `7095da4d4e55` |
 | Regra de negócio | [Escrita de Regras de Negócio](Standard-para-Escrita-de-Regras-de-Negocio.md) | `6272d1175d9c` |
-| Fluxo | [Definição Funcional de Fluxo](Standard-para-Definicao-Funcional-de-Fluxo.md) | `7b73efa0f547` |
-| Tela | [Definição Funcional de Tela](Standard-para-Definicao-Funcional-de-Tela.md) | `fa6110788d6d` |
-| Notificação | [Definição de Notificação](Standard-para-Definicao-de-Notificacao.md) | `1a9f271f30b7` |
-| Ligação entre definições | [Ligação entre Artefatos de Definição](Standard-para-Ligacao-entre-Artefatos-de-Definicao.md) | `b8a30d7b6f0a` |
-| Épico | [Escrita de Épico](Standard-para-Escrita-de-Epico.md) | `26e048326c3d` |
+| Fluxo | [Definição Funcional de Fluxo](Standard-para-Definicao-Funcional-de-Fluxo.md) | `0317632e6977` |
+| Tela | [Definição Funcional de Tela](Standard-para-Definicao-Funcional-de-Tela.md) | `95a2a3c36bc9` |
+| Notificação | [Definição de Notificação](Standard-para-Definicao-de-Notificacao.md) | `c63798e5752a` |
+| Ligação entre definições | [Ligação entre Artefatos de Definição](Standard-para-Ligacao-entre-Artefatos-de-Definicao.md) | `7f3a427acad7` |
+| Épico | [Escrita de Épico](Standard-para-Escrita-de-Epico.md) | `ada8aa5a517b` |
 | História de usuário | [História de Usuário](Standard-para-Historia-de-Usuario.md) | `b6b0d2221817` |
 | Requisito funcional (opcional) | [Escrita de Requisitos Funcionais](Standard-para-Escrita-de-Requisitos-Funcionais.md) | `8f1708eeb6b1` |
 

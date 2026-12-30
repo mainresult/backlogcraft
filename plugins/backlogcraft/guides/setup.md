@@ -104,7 +104,7 @@ Standards são o modelo de como escrever cada documento. O BacklogCraft traz um 
    - o `README.md` da raiz dos modelos;
    - a ficha e o script da ferramenta (`delivery/tool-jira.md` e `delivery/publish-jira.mjs`), se ela ainda não foi definida: entram quando for.
 3. Preencha `<Produto>`, as datas e, no topo de cada processo copiado (os standards já trazem a origem no README da pasta), a linha "Origem: BacklogCraft, versão <versão>, dd/mm/aaaa". A versão é a da primeira entrada do [CHANGELOG](../CHANGELOG.md); ela vai também para a linha **Versão do BacklogCraft** da configuração, que é a usada para saber se o projeto precisa de atualização.
-4. **Limpe o que é só do modelo:** a linha "Situação: modelo…" dos processos e da ficha sai (a linha Origem a substitui), e a linha de exemplo do mapa (épico `E01 Nome`) é apagada, deixando a tabela vazia. Nada de exemplo fica no projeto.
+4. **Limpe o que é só do modelo:** a linha "Situação: modelo…" dos processos e da ficha sai (a linha Origem a substitui), e nada de exemplo fica no projeto.
 5. Pastas que o usuário não quis (por exemplo, `design/`) não são criadas.
 
 **Adoção**
@@ -121,8 +121,8 @@ O **backlog que já existe** (histórias na ferramenta ou em documentos) e o **c
 
 Em todos os casos, acrescente só o que falta, conforme a tabela mostrada ao usuário:
 
-- a pasta de **delivery** (configuração, processo, mapa, `backlog.mjs` com a pasta `lib/` e, com a ferramenta definida, ficha e script);
-- o **roadmap** e o Backlog Pipeline, e os processos de definição e do roadmap;
+- a pasta de **delivery** (configuração, processo, `backlog.mjs` com a pasta `lib/` e, com a ferramenta definida, ficha e script);
+- o **roadmap** (`pending/`) e o Backlog Pipeline (`pipeline/`), e os processos de definição e do roadmap;
 - **discovery** e **archive**, com os guias das pastas, e a pasta de **notificações** dentro das definições, mesmo vazias, a menos que o usuário não queira;
 - os **standards** ([como](#standards)); `design/`, só se o usuário quiser.
 
@@ -133,8 +133,9 @@ Em todos os casos, acrescente só o que falta, conforme a tabela mostrada ao usu
 1. Escreva a configuração no `README.md` da pasta de delivery, com os standards, a tabela **A definir** e, quando a ferramenta estiver definida, o bloco JSON da seção "Configuração do script".
 2. **Regra central no guia para IAs.** O modelo de [AGENTS.md](../templates/docs-repository/AGENTS.md) vai para o repositório de documentação. Se as sessões são abertas numa pasta acima dele, crie também ali um `AGENTS.md` curto com a regra central e os caminhos a partir dessa pasta, apontando para o guia do repositório. Se o arquivo já existir, só acrescente a regra. O guia manda abrir a skill em toda conversa sobre o produto, **se ela estiver disponível**, e, sem ela, ler o processo da etapa: assim continua valendo se a skill for removida e em outras IAs. No `AGENTS.md` da pasta acima, inclua também essa instrução.
 3. **O Claude Code lê o `CLAUDE.md`, não o `AGENTS.md`.** Na pasta onde as sessões são abertas, crie um `CLAUDE.md` com a linha `@AGENTS.md` (ou acrescente a linha ao que existir), para que a regra seja carregada em toda sessão. Se o repositório de documentação fica numa pasta abaixo, acrescente também `@<pasta-da-documentação>/AGENTS.md`, para que o guia dele, com a tabela "Onde fica cada coisa", também seja carregado.
-4. **Regra nos outros repositórios do projeto** (código, protótipo, outros). Trate depois de criada a estrutura, separado das primeiras perguntas. Siga a seção [Outros repositórios](#outros-repositórios) abaixo.
-5. Copie esta skill inteira (a pasta dela, sem `.claude-plugin/` nem `.in_use`, que são do plugin instalado) para `.claude/skills/backlogcraft/` da pasta onde as sessões são abertas, para que qualquer pessoa da equipe a tenha ao clonar, sem instalar o plugin.
+4. **Aviso das branches ao abrir a sessão.** O modelo traz `.claude/settings.json` com um comando que roda `delivery/backlog.mjs branches --inicio` quando a sessão abre e depois de a conversa ser resumida: só lê, e fica em silêncio quando não há nada em andamento. Diga ao usuário, numa frase, que ele existe. Vai para a pasta **onde as sessões são abertas**; se for uma pasta acima do repositório de documentação, acrescente o nome dele ao caminho (`$CLAUDE_PROJECT_DIR/<pasta-da-documentação>/delivery/backlog.mjs`). Já existe um `settings.json`? Acrescente só esse comando, sem mexer no resto. Vale só para o Claude Code; nas outras ferramentas de IA, o `AGENTS.md` manda rodar à mão.
+5. **Regra nos outros repositórios do projeto** (código, protótipo, outros). Trate depois de criada a estrutura, separado das primeiras perguntas. Siga a seção [Outros repositórios](#outros-repositórios) abaixo.
+6. Copie esta skill inteira (a pasta dela, sem `.claude-plugin/` nem `.in_use`, que são do plugin instalado) para `.claude/skills/backlogcraft/` da pasta onde as sessões são abertas, para que qualquer pessoa da equipe a tenha ao clonar, sem instalar o plugin.
 
 ### Outros repositórios
 
@@ -144,7 +145,7 @@ Quem programa também usa IA. Sem a regra central no repositório de código, a 
 
 1. **Explique** em linguagem simples o que vai fazer (acrescentar um trecho curto ao guia para IAs daquele repositório) e por quê (o parágrafo acima). **Mostre o texto exato**, a partir do [modelo](../templates/other-repository/AGENTS.md), e **espere o sim**, repositório por repositório.
 2. **Com o sim:** acrescente o trecho ao `AGENTS.md` do repositório (crie o arquivo se não existir) e a linha `@AGENTS.md` ao `CLAUDE.md` dele. Siga as regras daquele repositório (branch antes de alterar, pull request); commit só com pedido.
-3. **Sem o sim:** explique a consequência **uma vez**, sem insistir: "sem a regra nesse repositório, o BacklogCraft não consegue garantir que a definição continue sendo a verdade; mudanças feitas lá podem não chegar à definição nem ao backlog". Respeite a decisão: registre "recusada em dd/mm" na tabela de repositórios e crie uma linha em Pontos de atenção do roadmap. Não pergunte de novo. Só volte ao assunto diante de evidência concreta, como uma dúvida do desenvolvimento ou uma importação mostrando que o código mudou sem passar pela definição.
+3. **Sem o sim:** explique a consequência **uma vez**, sem insistir: "sem a regra nesse repositório, o BacklogCraft não consegue garantir que a definição continue sendo a verdade; mudanças feitas lá podem não chegar à definição nem ao backlog". Respeite a decisão: registre "recusada em dd/mm" na tabela de repositórios e crie uma pendência em Pontos de atenção do roadmap. Não pergunte de novo. Só volte ao assunto diante de evidência concreta, como uma dúvida do desenvolvimento ou uma importação mostrando que o código mudou sem passar pela definição.
 4. **Sem permissão para alterar o repositório** (de outra equipe, por exemplo): grave a regra **no computador do usuário**, para valer nas sessões dele:
    - se as sessões são abertas numa pasta acima do repositório, o `CLAUDE.md` dessa pasta (passo 4.3) já vale para ele, porque o Claude Code lê o `CLAUDE.md` das pastas acima de onde a sessão abre;
    - se o repositório fica em outro lugar, grave o trecho num `CLAUDE.local.md` na raiz dele e garanta que fique fora do git, acrescentando-o ao `.git/info/exclude` (que é local e não vai para o repositório).
@@ -171,7 +172,7 @@ Feita quando a ferramenta for definida, em geral antes do primeiro envio. Sem el
 ## 6. Concluir
 
 1. Resuma o que foi criado e o que ficou com o padrão, incluindo a situação da regra em cada repositório.
-2. Pendências da preparação vão para o roadmap. O que está na tabela **A definir** não precisa de linha lá: será perguntado no momento certo.
+2. Pendências da preparação vão para o roadmap. O que está na tabela **A definir** não precisa de pendência lá: será perguntado no momento certo.
 3. **Commit só se o usuário pedir**, também no repositório recém-criado; envio ao repositório remoto só com pedido explícito.
    - No primeiro commit, pergunte sobre a [cópia remota](#cópia-remota).
 4. Diga que dá para ver e mudar as escolhas quando quiser, pedindo "mostre as configurações".

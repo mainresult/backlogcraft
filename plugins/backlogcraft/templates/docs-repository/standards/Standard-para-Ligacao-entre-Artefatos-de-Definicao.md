@@ -69,8 +69,6 @@ Quem mantém os links é a IA que altera a documentação, **na mesma tarefa** d
 | Regra alterada ou retirada \(da entidade, de negócio ou da tela\) | Consultar quem cita a regra e verificar quais documentos precisam mudar |
 | Fluxo passa a usar ou deixa de usar uma tela | Incluir ou retirar o link no fluxo |
 
-Alterar somente links não muda a **Última Atualização** do documento.
-
 ## Conferência antes de concluir
 
 Antes de dar a tarefa por concluída, a IA deve, para os documentos que tocou:

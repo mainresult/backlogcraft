@@ -73,9 +73,18 @@ A conferência é leve: só nomes de pastas e o trecho do `AGENTS.md`, **nunca o
 
 Tudo certo: siga **em silêncio**. Repositório novo ou regra que sumiu: explique e peça consentimento, como na [preparação](guides/setup.md#outros-repositórios). Repositórios "recusada" e "só local" não geram aviso a cada vez.
 
+### Conferir as branches
+
+No início de cada trabalho, antes de abrir uma branch ou definir um assunto e antes de juntar: `node delivery/backlog.mjs branches`. Só lê: mostra o que está em andamento no `main` e em todas as branches e o que resolver. A pasta aberta mostra só a branch atual. Se o aviso já apareceu ao abrir a sessão, não rode de novo no começo.
+
+- Sem aviso: siga **em silêncio**.
+- Com aviso: resolva com o usuário antes de seguir. O assunto pedido já está em andamento em outra branch? Diga onde e quem mexeu, e pergunte se continua nela.
+
+As regras das branches estão no `definitions/process.md` do projeto, seção 3.1: leia antes de abrir, juntar ou descartar uma.
+
 ### Retomar o trabalho
 
-Quando o usuário retoma ("vamos continuar", "onde paramos?"), leia o **Backlog Pipeline** (`roadmap/backlog-pipeline.md`; item sem Priority é apontado, com a sua proposta), a seção Próximos do roadmap, a base do produto (`definitions/product.md`) e os **Pontos em aberto** das definições do primeiro item. Com a fila vazia, veja em `node delivery/backlog.mjs resumo` o que falta escrever e enviar. Para ver o backlog (resumo, quadro, um épico, todas as histórias, quem cita uma definição), use esse script e mostre a saída como veio; não abra o mapa nem a pasta inteira. Diga onde o trabalho parou e o que vem em seguida, com as sugestões que já estavam registradas. Quanto mostrar é decisão sua: num projeto grande, mostre o que importa e lembre que o arquivo pode ficar aberto no editor. O histórico do pipeline não é lido para isso.
+Quando o usuário retoma ("vamos continuar", "onde paramos?"), veja o **Backlog Pipeline** (`node delivery/backlog.mjs pipeline`, que junta os itens de todas as branches; item sem prioridade é apontado, com a sua proposta), a seção Próximos do roadmap (`node delivery/backlog.mjs roadmap`), a base do produto (`definitions/product.md`) e os **Pontos em aberto** das definições do primeiro item. Com a fila vazia, veja em `node delivery/backlog.mjs resumo` o que falta escrever e enviar. Para ver o backlog (resumo, quadro, um épico, todas as histórias, quem cita uma definição), use esse script e mostre a saída como veio; não abra a pasta inteira. Diga onde o trabalho parou e o que vem em seguida, com as sugestões que já estavam registradas. Quanto mostrar é decisão sua: num projeto grande, mostre o que importa. Os itens em Closed não são lidos para isso.
 
 Antes de seguir com o trabalho, leia o guia da situação (tabela abaixo).
 
@@ -129,7 +138,7 @@ Leia só o guia da situação, e no projeto só os arquivos que ele indica.
 - **Caminho e risco conferidos.** Ao citar um arquivo ou pasta, diga a partir de que pasta o caminho começa. Antes de apontar um risco, confira os fatos de que ele depende (quem é o dono, se é público, qual é a versão); o que não der para conferir, diga que é suposição.
 - **O que surgir e ficar para depois vai para o roadmap** na mesma tarefa, com prioridade, sem esperar pedido (`roadmap/README.md` do projeto).
 - **Pedido de resumo, lista, quadro ou situação do backlog:** rode `node delivery/backlog.mjs` (sem argumentos, lista as consultas) e mostre a saída como veio. Não monte tabela própria.
-- **Tudo o que vai virar backlog passa pelo Backlog Pipeline** (`roadmap/backlog-pipeline.md`), desde a intenção: tipo (New, Change, Fix, Removal), etapa (Define, Refine, Ready, In Backlog) e o que falta. **Ready** é a Definition of Ready do projeto. Detalhes: `roadmap/README.md`, seção 6.
+- **Tudo o que vai virar backlog passa pelo Backlog Pipeline**, desde a intenção: um arquivo por item em `roadmap/pipeline/`, na branch do trabalho, com o tipo (New, Change, Fix, Removal), a etapa (Define, Refine, Ready, In Backlog, Closed) e o que falta. **Ready** é a Definition of Ready do projeto, e só vem depois de **reler os documentos do item** e procurar o que quem for construir teria de inventar (6.5). Detalhes: `roadmap/README.md`, seção 6.
 - **Commit num repositório de documentação só no computador:** sem repositório remoto e sem a linha **Cópia remota** na configuração, faça o commit e pergunte uma vez se o usuário quer guardá-lo também no GitHub ([como](guides/setup.md#cópia-remota)).
 - **Valide antes de seguir:** mostre o que escreveu e pare para o usuário validar, no ritmo da configuração (padrão: um épico por vez).
 - Siga os **standards do projeto** para escrever cada documento; a configuração diz onde estão. Não pergunte sobre modelo de escrita: quando o usuário quiser um documento de outro jeito, siga [Escrever de outro jeito](guides/adjust.md#escrever-de-outro-jeito). Standards e outros repositórios são identificados pelo **endereço**, nunca pelo nome de uma pasta encontrada no computador.
@@ -144,7 +153,8 @@ Leia só o guia da situação, e no projeto só os arquivos que ele indica.
 - Manter documentos fora do repositório de documentação: a verdade fica só em `definitions/`.
 - Escolher versão, release ou marco de entrega: é do usuário.
 - Enviar à ferramenta o que não está validado, ou enviar sem antes conferir em simulação.
-- Fazer commit sem pedido (pedir uma branch, ou levar as alterações para ela, não é pedir commit), enviar ao repositório remoto (push) ou tornar público um repositório sem pedido explícito.
+- Fazer commit sem pedido (pedir uma branch, ou levar as alterações para ela, não é pedir commit), enviar ao repositório remoto (push) ou tornar público um repositório sem pedido explícito. Única exceção: o "sim" ao envio de histórias à ferramenta inclui o commit e o push **só das chaves** que o envio grava ([delivery](guides/delivery.md#3-envio)).
+- Escrever história a partir de definição que não foi aceita, ou que só existe em outra branch; e enviar à ferramenta o que ainda não está no `main` do repositório remoto.
 - Gravar senha ou token em arquivo.
 - Mover ou renomear arquivos já citados pela ferramenta sem avisar que os links quebram.
 - Alterar código do produto: ele é só lido, para a engenharia reversa.

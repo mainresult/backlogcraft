@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/delivery/backlog.mjs\" branches --inicio",
+            "timeout": 60,
+            "statusMessage": "Vendo o que está em andamento nas branches"
+          }
+        ]
+      }
+    ]
+  }
+}

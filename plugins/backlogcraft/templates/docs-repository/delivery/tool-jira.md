@@ -68,7 +68,7 @@ node publish-jira.mjs acesso --site <empresa>.atlassian.net --project <CHAVE>   
 
 1. `listar`: mostra os épicos, quantas histórias cada um tem, a situação delas e o que já está nos arquivos.
 2. `importar <CHAVES> --simular`: mostra o que seria criado. A chave de um épico traz também as histórias dele; a de uma história traz também o épico.
-3. `importar <CHAVES>`: cria os arquivos, baixa as imagens citadas no texto e acrescenta o épico novo ao mapa. A ordem das colunas do quadro é lida por `situacao` (sem IDs) e guardada em `board.json`. **Só lê o Jira** e nunca altera arquivo que já existe: pode ser repetido sem duplicar.
+3. `importar <CHAVES>`: cria os arquivos, baixa as imagens citadas no texto e dá ao épico novo a posição seguinte na ordem (`order`). A ordem das colunas do quadro é lida por `situacao` (sem IDs) e guardada em `board.json`. **Só lê o Jira** e nunca altera arquivo que já existe: pode ser repetido sem duplicar.
 
 - Os **componentes** precisam estar na configuração antes, porque a sigla entra no identificador, que nunca muda. O comando avisa quais faltam.
 - O importado entra como `status: in review`, `sync: ok` e `sources` vazio: está igual à ferramenta, mas ainda sem a definição que o sustenta.

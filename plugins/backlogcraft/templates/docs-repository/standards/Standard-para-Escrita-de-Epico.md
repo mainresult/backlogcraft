@@ -1,6 +1,6 @@
 # Standard para Escrita de Épico
 
-**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 13/12/2026
+**Owner:** Product Management<br>**Language:** pt-BR<br>**Última Atualização:** 30/12/2026
 
 # Objetivo
 
@@ -93,6 +93,8 @@ synced_at:
 | `status` | Situação da escrita do texto. Só o que está `validated` é enviado à ferramenta. Não vai para a ferramenta. | `planned` (previsto, só com o cabeçalho), `draft`, `in review`, `validated` ou `removed` (retirado: fica o cabeçalho). |
 | `open_questions` | Indica que há Pontos em aberto sem decisão. Não vai para a ferramenta. | `true` ou `false`. |
 | `priority` | Prioridade de criação do item na ferramenta. Opcional. Vem da fila do que vai virar backlog, quando o projeto tem uma. Depois de criado o item, vale a prioridade da ferramenta, e o arquivo não a sobrescreve. Mudar não torna o item `pending`. | `High`, `Medium` ou `Low`; omitido quando não definida. |
+| `order` | Posição do épico na ordem sugerida de desenvolvimento. Não vai para a ferramenta. | Número: `1`, `2`, `3`…; omitido quando o épico não tem ordem. |
+| `sources` | A definição principal de onde o épico vem. Não vai para a ferramenta. | Lista de documentos, por exemplo `[Flow-Pedido]`. |
 | `key` | Identificador do item correspondente na ferramenta, que liga o arquivo ao item. Preenchido na volta do primeiro envio. | Vazio até o item ser criado; depois, a chave, por exemplo `PRJ-1`. |
 | `components` | Partes do produto que as histórias do épico tocam, com os mesmos nomes dos componentes cadastrados na ferramenta. | Lista definida pelo projeto. |
 | `sync` | Situação da sincronização entre o arquivo e a ferramenta. Mudar o texto, o `title`, os `components` ou o `depends_on` torna o item `pending`; mudar `status` ou `open_questions`, não. | `new`: ainda não enviado. `pending`: mudou depois do último envio. `ok`: igual à ferramenta. |

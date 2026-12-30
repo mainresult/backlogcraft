@@ -1,7 +1,5 @@
 # Definições do produto
 
-**Última Atualização:** dd/mm/aaaa
-
 Fonte da verdade de <Produto>. O que está aqui vale mais que o discovery e que o design. Como esta etapa funciona: [process.md](process.md).
 
 | Pasta | O que guarda |
@@ -19,8 +17,4 @@ Prefixos dos arquivos, em inglês: `Entity-`, `Flow-`, `Screen-`, `Notification-
 
 ## Mapa por assunto
 
-Onde cada assunto está. Atualizado a cada documento novo.
-
-| Assunto | Entidades | Fluxo | Telas | Notificações | Épico |
-|---|---|---|---|---|---|
-| | | | | | |
+Montado pelo script, a partir dos links dos fluxos: `node delivery/backlog.mjs assuntos`.

@@ -1,6 +1,5 @@
 # <Produto> — Padrões de Interface
 
-**Última Atualização:** dd/mm/aaaa  
 **Status:** Rascunho
 
 ## 1. Objetivo

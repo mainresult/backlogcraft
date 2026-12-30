@@ -1,7 +1,5 @@
 # Archive
 
-**Última Atualização:** dd/mm/aaaa
-
 O que **foi parte do produto e saiu**: funcionalidades retiradas e definições substituídas, guardadas para o caso de mudança de ideia. Mock de hipótese rejeitada não vem para cá: é apagado ou, a pedido, guardado em `discovery/mocks/archive/`.
 
 ## Como usar
@@ -12,8 +10,7 @@ O que **foi parte do produto e saiu**: funcionalidades retiradas e definições 
 
 ## Registros
 
-| Funcionalidade | Retirada em | Por quê |
-|---|---|---|
+Cada retirada tem o seu arquivo. Lista: `node delivery/backlog.mjs registros`.
 
 ## Modelo de registro
 

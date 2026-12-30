@@ -74,7 +74,7 @@ export function readItems(root, config) {
     return {
       id, file, path: slash(relative(root, file)), epic: id.split('-')[0], isEpic: !id.includes('-'),
       title: fm.title('title') || id, status: fm.field('status'), sync: fm.field('sync'),
-      key: fm.field(config.keyField), toolStatus: fm.field('tool_status'),
+      key: fm.field(config.keyField), toolStatus: fm.field('tool_status'), order: Number(fm.field('order')) || 0,
       components: fm.list('components'), dependsOn: fm.list('depends_on'), sources: fm.list('sources'),
       body: fm.body,
     }
