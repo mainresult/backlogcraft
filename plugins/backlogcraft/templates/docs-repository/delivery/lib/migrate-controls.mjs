@@ -142,8 +142,10 @@ export function migrarControles(p, { simulate, dates, force }) {
     const first = all.findIndex((b) => b.kind === 'title' && b.level >= 2)
     const kept = []
     let section = 'Próximos'
+    const lead = []
     let n = 0
     for (const b of first < 0 ? all : all.slice(first)) {
+      if (b.kind === 'table' && !b.rows.some((r) => r.some((x) => !empty(x))) && kept.at(-1)?.kind === 'text' && kept.at(-2)?.kind === 'title') lead.push(kept.at(-1))
       if (b.kind === 'title') { section = b.text.replace(/^\d+(\.\d+)*\.?\s*/, ''); kept.push({ ...b }); continue }
       if (b.kind === 'text') { if (b.raw.trim()) kept.push(b); continue }
       for (const row of b.rows) {
@@ -157,6 +159,8 @@ export function migrarControles(p, { simulate, dates, force }) {
         n++
       }
     }
+    // texto logo acima de uma tabela vazia só apresentava a lista: sai, e o aviso mostra qual era
+    for (const b of lead) { kept.splice(kept.indexOf(b), 1); warn(`${ROAD}: saiu a apresentação de uma lista vazia: "${b.raw.trim().replace(/\s+/g, ' ')}"`) }
     // título sem texto embaixo sai; sobrando texto, ele continua no arquivo
     const useful = kept.filter((b, i) => b.kind === 'text' || kept.slice(i + 1).some((x, k, a) => x.kind === 'text' && !a.slice(0, k).some((y) => y.kind === 'title' && y.level <= b.level)))
     if (useful.some((b) => b.kind === 'text')) {
@@ -204,14 +208,16 @@ export function migrarControles(p, { simulate, dates, force }) {
     // texto escrito à mão no mapa (fora o do modelo) vai para um arquivo de notas
     const own = []
     const general = all.findIndex((b) => b.kind === 'title' && /^Visão geral/.test(b.text))
-    const intro = all.slice(0, Math.max(0, general)).filter((b) => b.kind === 'text').map((b) => b.raw).join('\n').split('\n')
+    // a legenda do modelo sai; tabela em HTML escrita pelo projeto fica
+    const noLegend = (t) => t.replace(/<table[\s\S]*?<\/table>/g, (x) => (/<code>Planned<\/code>/.test(x) ? '' : x)).replace(/^\*\*Legenda do Status\*\*\s*$/m, '')
+    const intro = noLegend(all.slice(0, Math.max(0, general)).filter((b) => b.kind === 'text').map((b) => b.raw).join('\n')).split('\n')
       .filter((l) => !/^\*\*(Última Atualização|Origem|Situação):\*\*|^Regras[^:]*: \[README\]/.test(l)).join('\n')
       .replace(/A ordem dos épicos é a ordem sugerida de desenvolvimento\.\s*/, '').replace(/As histórias não ficam no mapa: para consultar,[^\n]*?`\.(?=\s|$)/, '').trim()
     if (intro) own.push(intro)
     all.slice(general + 1).forEach((b) => {
       if (b.kind === 'title') return own.push(b.raw)
       if (b.kind === 'table') { if (b !== table) own.push([b.head, b.head.map(() => '---'), ...b.rows].map((r) => `| ${r.join(' | ')} |`).join('\n')); return }
-      const text = b.raw.replace(/<table[\s\S]*?<\/table>/g, '').replace(/^\*\*Legenda do Status\*\*\s*$/m, '').replace(/^> As histórias não ficam no mapa.*$/m, '').trim()
+      const text = noLegend(b.raw).replace(/^> As histórias não ficam no mapa.*$/m, '').trim()
       if (text) own.push(text)
     })
     if (own.some((t) => !/^#/.test(t))) {

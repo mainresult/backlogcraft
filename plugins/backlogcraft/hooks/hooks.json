@@ -1,11 +1,17 @@
 {
-  "description": "Avisa quando o projeto usa uma versão do BacklogCraft mais antiga que a instalada",
+  "description": "Ao abrir a sessão: avisa quando há versão nova do BacklogCraft para o projeto e mostra o que está em andamento nas branches",
   "hooks": {
     "SessionStart": [
       {
         "matcher": "startup|clear",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/check-version.mjs\"", "timeout": 10 }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/show-branches.mjs\"", "timeout": 60 }
         ]
       }
     ]

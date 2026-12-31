@@ -7,6 +7,14 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.15.2 — 30/12/2026
+
+- **Atualização recomendada com firmeza:** a skill diz "Sugiro atualizar agora", com o ganho para o projeto, e só então pergunta se pode começar.
+- **Aviso das branches também na pasta de cima:** quem abre as sessões numa pasta acima do repositório de documentação passa a ver, ao abrir, o que está em andamento nas branches. Quem mostra é o plugin (`hooks/show-branches.mjs`), sem criar nada no projeto.
+- **Migração sem sobras:** a legenda do Status, que é texto do modelo, e a apresentação de uma lista vazia do roadmap não viram mais arquivo à parte. Texto do projeto continua guardado.
+
+**Num projeto existente:** nada a fazer além da troca da cópia da skill e dos scripts de `delivery/`.
+
 ## 0.15.1 — 30/12/2026
 
 - **Versão nova é oferecida como pergunta:** a skill termina com "posso atualizar agora?", em vez de só comentar que existe uma versão mais nova, e não adia por conta própria. No Claude Code, o plugin confere a versão ao abrir a sessão (`hooks/check-version.mjs`): só lê, não usa a internet e fica em silêncio quando está tudo certo. Para desligar num projeto: `**Aviso de versão nova:** desligado` na configuração.
