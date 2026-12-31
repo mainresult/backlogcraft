@@ -7,6 +7,13 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.15.1 — 30/12/2026
+
+- **Versão nova é oferecida como pergunta:** a skill termina com "posso atualizar agora?", em vez de só comentar que existe uma versão mais nova, e não adia por conta própria. No Claude Code, o plugin confere a versão ao abrir a sessão (`hooks/check-version.mjs`): só lê, não usa a internet e fica em silêncio quando está tudo certo. Para desligar num projeto: `**Aviso de versão nova:** desligado` na configuração.
+- **Branch em andamento não segura mais a migração dos controles:** é convertida depois do `main`, pelo mesmo comando, e as duas juntam sem perder texto. O passo a passo está no guia de ajustes.
+
+**Num projeto existente:** nada a fazer além da troca da cópia da skill. Projeto que ainda não levou a 0.15.0 leva as duas juntas.
+
 ## 0.15.0 — 30/12/2026
 
 **Na skill:**
@@ -24,7 +31,7 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 
 **Num projeto existente:** as partes dependem umas das outras; leve todas juntas ou nenhuma.
 
-1. Juntar ou descartar as branches abertas e avisar a equipe.
+1. Ver as branches abertas e avisar a equipe. As prontas são juntadas antes; as em andamento são [convertidas depois do `main`](guides/adjust.md#branch-aberta-na-migração).
 2. [Migrar os controles](guides/adjust.md#migrar-os-controles-para-um-arquivo-por-registro): copiar os scripts, simular e converter, com o sim do usuário.
 3. Copiar para o projeto a seção 3.1 e as seções 4, 7 e 9 do `definitions/process.md`; o `roadmap/README.md`; as seções 2, 3, 5 e 7 do `delivery/process.md`; e, no `AGENTS.md`, "Como o trabalho anda nas branches", a tabela "Onde fica cada coisa" e "Regras do repositório". Ajustes próprios do projeto são mantidos.
 4. Acrescentar o comando de início ao `.claude/settings.json` da pasta das sessões ([preparação](guides/setup.md#4-configuração-e-regra-central), seção 4, passo 4).

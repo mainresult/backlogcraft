@@ -36,7 +36,7 @@ Só quando o usuário pede. Leia o `README.md` do delivery e mostre uma tabela c
 
 A skill oferece ao [conferir a versão](../SKILL.md#conferir-a-versão). Com o sim, siga **nesta ordem**, pelos guias da versão nova, que está na pasta do plugin instalado:
 
-1. **Troque a cópia da skill** em `.claude/skills/backlogcraft/` pela versão nova: substitua a pasta inteira, sem `.claude-plugin/` nem `.in_use`. É ela que vale no projeto; sem a troca, ele segue com as regras antigas.
+1. **Troque a cópia da skill** em `.claude/skills/backlogcraft/` pela versão nova: substitua a pasta inteira, sem `.claude-plugin/`, `hooks/` nem `.in_use`. É ela que vale no projeto; sem a troca, ele segue com as regras antigas.
 2. **Junte o que as versões pedem:** nas entradas do [CHANGELOG](../CHANGELOG.md) desde a versão do projeto, o que está em "Num projeto existente". Mostre como uma lista só e aplique o que o usuário escolher. Ajustes próprios do projeto nunca são sobrescritos.
 3. **Confira a cópia:** a primeira entrada do `CHANGELOG.md` dela é a versão nova?
 4. **Só então grave a versão** na configuração. Se foi parcial, anote ao lado o que ficou de fora ("0.3.0, parcial: sem X").
@@ -47,11 +47,24 @@ Projeto **sem versão**: compare os arquivos dele com os modelos da skill e siga
 
 Pedido da versão 0.15.0. Troca as listas num arquivo só (pipeline, histórico, roadmap, mapa de épicos, mapa por assunto, índices de `archive/` e dos mocks) por um arquivo por registro.
 
-1. **Só sem propostas abertas:** branch que ainda altera os arquivos antigos daria conflito, e o comando para. Junte ou descarte antes. Todos na equipe precisam saber da troca.
+1. **Veja as branches abertas:** a que ainda altera os arquivos antigos daria conflito, e o comando para e diz quais são. A que já está pronta ou não serve mais, junte ou descarte antes, com o usuário. A que continua em andamento **não segura a atualização**: é convertida depois do `main` ([abaixo](#branch-aberta-na-migração)). Todos na equipe precisam saber da troca.
 2. Numa branch própria, copie `delivery/backlog.mjs`, `delivery/publish-jira.mjs` e a pasta `delivery/lib/` da skill nova. Projeto anterior à 0.14, com uma linha por história no mapa: rode antes `node delivery/backlog.mjs migrar`. Faça o commit, com o pedido do usuário.
 3. `node delivery/backlog.mjs migrar-controles --simular --datas`: mostra o que seria feito, sem alterar nada. `--datas` tira a "Última Atualização" das definições. Mostre ao usuário o resultado e os avisos.
 4. Com o sim, o mesmo comando sem `--simular`. Trate cada aviso: links a corrigir, textos que ficaram em `roadmap/roadmap.md` ou `delivery/map-notes.md`, itens sem histórias reconhecidas.
 5. Confira com `pipeline`, `roadmap`, `mapa` e `branches`. Na primeira vez, é normal o script apontar item em Ready sem conferência e item em In Backlog já validado: mostre a lista e combine quando tratar.
+
+#### Branch aberta na migração
+
+O `main` e a branch são convertidos pelo mesmo comando, que gera arquivos iguais para o que é igual: por isso juntam sem conflito.
+
+1. **No `main`:** faça os passos 2 a 5 acima, com `--mesmo-com-branches`. Marque o commit dos scripts novos, o último **antes** da conversão: `git tag antes-da-conversao <commit>`. Junte ao `main`, com o pedido do usuário.
+2. **Em cada branch em andamento:** traga primeiro o `main` de antes da conversão (`git merge antes-da-conversao`). Conflito na tabela do pipeline: fique com a versão do `main` e leve para ela o que só a branch dizia do item.
+3. Ainda na branch, rode a conversão com as **mesmas opções** do `main` e `--mesmo-com-branches`, e faça o commit.
+4. Traga o `main` convertido (`git merge main`). Confira: a comparação com o `main` mostra só o que é da proposta, e o texto dela está inteiro.
+5. Item da proposta que também estava no `main`: atualize o Missing dele **na branch**, para o script ligar os dois.
+6. Apague a etiqueta (`git tag -d antes-da-conversao`).
+
+Branch de outra pessoa: combine antes. Ela mesma pode seguir os passos 2 a 5, e nesse caso a etiqueta precisa ser enviada; push, só com o pedido do usuário.
 
 ## Atualizar os standards
 

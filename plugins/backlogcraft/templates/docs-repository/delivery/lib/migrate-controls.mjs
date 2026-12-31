@@ -308,7 +308,7 @@ export function migrarControles(p, { simulate, dates, force }) {
       .map((l) => l.split(' ')).filter(([sha, , symbolic]) => !symbolic && sha !== own)
       .filter(([sha]) => (git('diff', '--name-only', '--relative', `${main}...${sha}`, '--', ...shared) ?? '').trim())
       .map(([, ref]) => ref.replace(/^refs\/(heads|remotes\/[^/]+)\//, '')))] : []
-    if (open.length && !force) stop.push(`há branches abertas que alteram estes arquivos, e a migração daria conflito nelas: ${open.join(', ')}. Junte ou descarte antes; se já não servem, use --mesmo-com-branches`)
+    if (open.length && !force) stop.push(`há branches abertas que alteram estes arquivos, e a migração daria conflito nelas: ${open.join(', ')}. As prontas, junte antes; as que não servem, descarte; as em andamento são convertidas depois do main, com --mesmo-com-branches (guides/adjust.md da skill, Branch aberta na migração)`)
   }
 
   // links de outros documentos para arquivos que deixam de existir
