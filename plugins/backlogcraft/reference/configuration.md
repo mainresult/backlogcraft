@@ -1,6 +1,6 @@
 # Modelo de configuração do projeto
 
-**Última Atualização:** 17/12/2026  
+**Última Atualização:** 02/01/2027  
 **Situação:** rascunho. Lista das perguntas da preparação; como conduzir: [guia da preparação](../guides/setup.md).
 
 Na preparação, a IA examina o projeto, **propõe** uma resposta para cada item e confirma com o responsável antes de gravar. O resultado fica no `README.md` da pasta de delivery do projeto. Os dados que o script de envio usa (endereço, projeto, componentes, prefixos) ficam no bloco "Configuração do script" do [README de delivery](../templates/docs-repository/delivery/README.md).
@@ -23,6 +23,7 @@ Item sem resposta segue o padrão do [processo](../templates/docs-repository/del
 | Correção de escrita feita na ferramenta | Perguntar | Trazer sem perguntar | delivery |
 | Correção de defeito | História | Bug | `issueTypes.bug` |
 | Versão de entrega das histórias novas | Nenhuma | A que o usuário disser | `fixVersion` |
+| Homologação | Não há: Done vem depois do teste de QA | Há, aprovada por quem o usuário disser | delivery, seção Releases e ambientes |
 | Modelo de escrita | O do BacklogCraft | Adaptado, ou o da equipe | delivery, seção Standards |
 
 ## Ferramenta de gestão

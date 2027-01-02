@@ -21,6 +21,7 @@ delivery/
   backlog.mjs      ← consultas do backlog, do pipeline e das branches (sem argumentos, mostra o uso)
   lib/             ← leitor do repositório, usado pelo envio e pelas consultas
   board.json       ← ordem das colunas do quadro, lida da ferramenta (criado pelo script)
+  releases/        ← uma release por arquivo, só em projeto sem ferramenta de gestão
   epics/
     E01-<nome>/
       E01-.md              ← texto do épico
@@ -71,6 +72,14 @@ Padrão do processo do roadmap ([roadmap/README.md](../roadmap/README.md), seç�
 - De onde: <protótipo, design ou nenhuma>.
 - Como capturar: <largura, tema, dados>.
 - História com captura pendente: <enviada com o pedido visível (padrão) ou não enviada>.
+
+## Releases e ambientes
+
+Regras: [process.md](process.md), seção 9.
+
+- Releases: <na ferramenta (padrão, quando há uma) ou em `releases/`>.
+- Texto da loja: <não há (padrão), ou onde fica>.
+- Homologação: <não (padrão) ou sim, aprovada por quem>.
 
 ## Ferramenta
 
@@ -133,7 +142,7 @@ Lida pelo `publish-jira.mjs`. Campos omitidos usam o valor padrão.
 | `keyField` | Nome do campo do cabeçalho que guarda a chave do item. | `key` |
 | `epicsFolder` | Pasta dos épicos, dentro desta pasta. | `epics` |
 | `components` | Componentes: nome na ferramenta, sigla no identificador e prefixo no título. | nenhum |
-| `fixVersion` | Versão preenchida na criação, com exceções por épico: `{ "name": "1.0", "exceptEpics": ["E20"] }`; definida só pelo usuário. | nenhuma |
+| `fixVersion` | Versão preenchida na criação, com exceções por épico: `{ "name": "1.0", "exceptEpics": ["E20"] }`; definida só pelo usuário. Versão já publicada é recusada. | nenhuma |
 | `pendingCapture` | História com captura pendente: `send` (vai com o pedido visível) ou `block` (não vai). | `send` |
 | `pendingCaptureMarker` | Texto que marca a captura pendente. | `Captura pendente` |
 | `imagesFolder` | Pasta das imagens, dentro da pasta de cada épico. | `images` |

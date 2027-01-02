@@ -124,6 +124,7 @@ Quando a skill é chamada sem dizer o que fazer (só `/backlogcraft`) ou o usuá
 | Mudar a configuração: componente, área, ferramenta, standards, organização, reiniciar uma área | [adjust.md](guides/adjust.md) |
 | Definir ou alterar entidade, fluxo, tela, notificação ou padrão de interface | [definition.md](guides/definition.md) |
 | Mapa de épicos, escrever ou revisar épico e história, enviar à ferramenta | [delivery.md](guides/delivery.md) |
+| O que falta numa versão, entregar para homologação, publicar ou abrir uma release | [delivery.md](guides/delivery.md#5-releases) |
 | Dúvida, comentário ou decisão vinda do desenvolvimento ou da ferramenta | [feedback.md](guides/feedback.md) |
 | Pergunta simples sobre o produto ("qual é o prazo do código?") | Nenhum: responda pela definição, com o link, sem mostrar a fila nem as pendências. Se a definição não responde, diga e trate como definição. |
 | "Mostre as configurações", ou `/backlogcraft configurações` | [adjust.md](guides/adjust.md#ver-as-configurações) |
@@ -156,6 +157,7 @@ Leia só o guia da situação, e no projeto só os arquivos que ele indica.
 - Escrever em outro repositório do projeto sem o consentimento do usuário.
 - Manter documentos fora do repositório de documentação: a verdade fica só em `definitions/`.
 - Escolher versão, release ou marco de entrega: é do usuário.
+- Pôr história numa release publicada, ou marcar uma como publicada sem o ok do usuário.
 - Enviar à ferramenta o que não está validado, ou enviar sem antes conferir em simulação.
 - Fazer commit sem pedido (pedir uma branch, ou levar as alterações para ela, não é pedir commit), enviar ao repositório remoto (push) ou tornar público um repositório sem pedido explícito. Única exceção: o "sim" ao envio de histórias à ferramenta inclui o commit e o push **só das chaves** que o envio grava ([delivery](guides/delivery.md#3-envio)).
 - Escrever história a partir de definição que não foi aceita, ou que só existe em outra branch; e enviar à ferramenta o que ainda não está no `main` do repositório remoto.

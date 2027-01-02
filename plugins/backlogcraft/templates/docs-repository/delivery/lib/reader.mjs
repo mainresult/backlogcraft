@@ -14,7 +14,7 @@ export const walk = (dir) => (existsSync(dir)
   : [])
 
 const DEFAULTS = {
-  definitionsFolder: 'definitions', deliveryFolder: 'delivery', epicsFolder: 'epics', mapFile: 'map.md',
+  definitionsFolder: 'definitions', deliveryFolder: 'delivery', epicsFolder: 'epics', releasesFolder: 'releases', mapFile: 'map.md',
   keyField: 'key', components: [],
   prefixes: { entity: 'Entity-', flow: 'Flow-', screen: 'Screen-', notification: 'Notification-' },
 }
@@ -75,10 +75,22 @@ export function readItems(root, config) {
       id, file, path: slash(relative(root, file)), epic: id.split('-')[0], isEpic: !id.includes('-'),
       title: fm.title('title') || id, status: fm.field('status'), sync: fm.field('sync'),
       key: fm.field(config.keyField), toolStatus: fm.field('tool_status'), order: Number(fm.field('order')) || 0,
+      fixVersion: fm.field('fix_version'),
       components: fm.list('components'), dependsOn: fm.list('depends_on'), sources: fm.list('sources'),
       body: fm.body,
     }
   }).filter(Boolean).sort((a, b) => a.id.localeCompare(b.id))
+}
+
+// releases de um projeto sem ferramenta: um arquivo por versão, só com o cabeçalho
+export function readReleases(root, config) {
+  return walk(join(root, config.deliveryFolder, config.releasesFolder)).filter((f) => !/^readme\.md$/i.test(basename(f))).map((file) => {
+    const fm = frontMatter(readFileSync(file, 'utf8'))
+    return {
+      path: slash(relative(root, file)), name: fm?.field('name') ?? '', description: fm?.title('description') ?? '',
+      startDate: fm?.field('start_date') ?? '', releaseDate: fm?.field('release_date') ?? '', status: fm?.field('status') || 'Unreleased',
+    }
+  }).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
 }
 
 const titleOf = (text, fallback) => {

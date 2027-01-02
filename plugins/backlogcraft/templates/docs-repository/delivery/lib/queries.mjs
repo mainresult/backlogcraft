@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { parseItem } from './branches.mjs'
-import { epicState, frontMatter, linkedPaths, slash, walk } from './reader.mjs'
+import { epicState, frontMatter, linkedPaths, readReleases, slash, walk } from './reader.mjs'
 
 const MAX = 30
 const done = (s) => s.toolStatus.startsWith('Done')
@@ -267,6 +267,45 @@ export function registros(p) {
     return fm && `${(fm.field('result') || 'testing').padEnd(10)} ${fm.title('mock') || basename(f, '.md')}${fm.field('date') ? ` (${fm.field('date')})` : ''}: ${brief(fm.body.trim())}`
   }).filter(Boolean).sort()
   return [`Retirado do produto · ${removed.length}`, ...removed, '', `Mocks · ${mocks.length}`, ...mocks]
+}
+
+// releases de um projeto sem ferramenta: o avanço de cada uma, por épico, e o que contradiz as regras (processo, seção 9)
+const RELEASE_STATUSES = ['Unreleased', 'Released', 'Archived']
+export function releases(p, name, all) {
+  const list = readReleases(p.root, p.config)
+  if (!list.length) return ['não há releases em arquivo: com ferramenta de gestão, elas ficam lá (processo de delivery, seção 9)']
+  if (name && !list.some((r) => r.name === name)) return [`não há release ${name}; existem: ${list.map((r) => r.name).join(', ')}`]
+  const stories = p.items.filter((i) => !i.isEpic && i.status !== 'removed')
+  const day = (d) => d.split('-').reverse().join('/')
+  const some = (found) => `${found.slice(0, 5).map((s) => s.id).join(', ')}${found.length > 5 ? ` e mais ${found.length - 5}` : ''}`
+  const warnings = []
+  for (const r of list) {
+    if (!r.name) warnings.push(`${r.path} não tem "name"`)
+    if (!RELEASE_STATUSES.includes(r.status)) warnings.push(`a release ${r.name} tem o status "${r.status}": use ${RELEASE_STATUSES.join(', ')}`)
+    const open = stories.filter((s) => s.fixVersion === r.name && !done(s))
+    if (r.status === 'Released' && open.length) warnings.push(`a release ${r.name} já foi publicada e tem história que não está em Done: ${some(open)}. Passe para outra, com o ok do usuário`)
+  }
+  for (const v of new Set(stories.map((s) => s.fixVersion).filter((v) => v && !list.some((r) => r.name === v)))) {
+    warnings.push(`o fix_version "${v}" não tem release: ${some(stories.filter((s) => s.fixVersion === v))}`)
+  }
+  const out = warnings.length ? [`A RESOLVER · ${warnings.length}`, ...warnings.map((w) => `! ${w}`), ''] : []
+  for (const r of list.filter((x) => x.name && (!name || x.name === name))) {
+    const own = stories.filter((s) => s.fixVersion === r.name)
+    const date = r.releaseDate ? `${r.status === 'Released' ? 'publicada em' : 'previsão'} ${day(r.releaseDate)}` : 'sem data'
+    out.push(`${r.name}${r.description ? ` · ${r.description}` : ''} — ${r.status} · ${date} · ${own.filter(done).length} de ${own.length} em Done   ${bar(own)}`)
+    if (!name) continue
+    // só as histórias desta release: o épico pode ter outras, em releases diferentes
+    for (const id of [...new Set(own.map((s) => s.epic))]) {
+      const mine = own.filter((s) => s.epic === id)
+      const others = stories.filter((s) => s.epic === id && s.fixVersion !== r.name).length
+      out.push('', `${id} ${p.items.find((i) => i.id === id)?.title ?? ''} · ${mine.filter(done).length} de ${mine.length}${others ? ` · +${others} fora desta release` : ''}`)
+      out.push(...mine.filter((s) => all || !done(s)).map((s) => card(p, s)))
+      if (!all && mine.every(done)) out.push('todas em Done; use --tudo')
+    }
+  }
+  const loose = stories.filter((s) => !s.fixVersion).length
+  if (loose && !name) out.push('', `${loose} ${loose === 1 ? 'história' : 'histórias'} sem release`)
+  return out
 }
 
 // quem cita um documento ou uma regra: definições (link ou "Nome.RE01" no texto) e histórias

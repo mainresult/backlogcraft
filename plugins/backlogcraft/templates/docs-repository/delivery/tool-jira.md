@@ -1,6 +1,6 @@
 # Ficha da ferramenta: Jira
 
-**Última Atualização:** 15/12/2026  
+**Última Atualização:** 02/01/2027  
 **Situação:** modelo, copiado para o projeto na preparação. Primeira e, por enquanto, única ficha.
 
 O que é próprio do Jira no [processo de delivery](process.md). Endereço, projeto, componentes e conexões de cada projeto ficam na configuração dele.
@@ -15,7 +15,7 @@ O que é próprio do Jira no [processo de delivery](process.md). Endereço, proj
 | Texto, sem o cabeçalho | Description |
 | Componentes | Components |
 | Dependências | Link "is blocked by" |
-| Versão de entrega, quando o projeto usa (só na criação) | Fix version. A versão precisa existir no projeto: o script confere antes de criar qualquer item. `--versao` troca a de um envio. |
+| Versão de entrega, quando o projeto usa (só na criação) | Fix version. A versão precisa existir no projeto: o script confere antes de criar qualquer item e recusa a que está Released ou Archived. `--versao` troca a de um envio. Publicar é marcar **Released** na tela Releases, feito pelo usuário. |
 | `priority` (só na criação) | Priority. `priorityNames`, na configuração, traduz quando o Jira usa outros nomes. Se o Jira recusar o campo, o item é criado sem prioridade, com aviso. |
 | `type: bug` (só na criação) | O tipo de `issueTypes.bug`, por exemplo Bug. Sem ele na configuração, vai como Story, com aviso. |
 | Situação da história (lida; só muda pelo `mover`) | Status: a categoria do status (`new` = To Do, `indeterminate` = In Progress, `done` = Done) e o nome dele, a coluna do quadro |

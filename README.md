@@ -103,6 +103,7 @@ Para ver como estão e o que pode mudar, peça "mostre as configurações" ou di
 | Correção de escrita feita na ferramenta | Perguntar antes de trazer | Trazer sem perguntar |
 | Correção de defeito | Vai como história | Vai como bug |
 | Versão de entrega das histórias novas (no Jira, Fix version) | Nenhuma | A versão que você disser, já criada na ferramenta |
+| Homologação | Não há: a história fica pronta depois do teste de QA | Há: fica pronta só depois de aprovada na homologação, por quem você disser |
 | Modelo de escrita | O do BacklogCraft | Adaptado por você, ou o da sua equipe |
 
 Algumas proteções não são configuráveis: não há história sem definição, e uma edição feita por alguém na ferramenta nunca é apagada sem perguntar.

@@ -34,6 +34,7 @@ const commands = {
   roadmap: (p) => q.print(q.roadmap(p, all), true),
   assuntos: (p) => q.print(q.assuntos(p), true),
   registros: (p) => q.print(q.registros(p), true),
+  releases: (p) => q.print(q.releases(p, target, all), true),
   // estas três usam a rede: buscam as novidades do repositório remoto, sem mudar a pasta aberta
   branches: async (p) => (starting ? q.print(q.inicio(await inBranches(p)), true) : q.print(q.branches(await inBranches(p), all), all)),
   pipeline: async (p) => q.print(q.pipeline(p, await inBranches(p), all), true),
@@ -51,7 +52,7 @@ const commands = {
 }
 
 if (!commands[command] || (['epico', 'cita'].includes(command) && !target)) {
-  console.log('uso: node backlog.mjs resumo | epico <ID> | quadro [épico] | historias [--sync x] [--situacao x] [--status x] [--componente x] | cita <documento ou regra> | pipeline | roadmap | mapa | assuntos | registros | branches [--inicio] | proximo-id [épico] | migrar [--simular] [--fontes] [--indices] | migrar-controles [--simular] [--datas] [--mesmo-com-branches]   (--tudo mostra o oculto; --sem-buscar não usa a internet)')
+  console.log('uso: node backlog.mjs resumo | epico <ID> | quadro [épico] | historias [--sync x] [--situacao x] [--status x] [--componente x] | cita <documento ou regra> | pipeline | roadmap | mapa | assuntos | registros | releases [número] | branches [--inicio] | proximo-id [épico] | migrar [--simular] [--fontes] [--indices] | migrar-controles [--simular] [--datas] [--mesmo-com-branches]   (--tudo mostra o oculto; --sem-buscar não usa a internet)')
   // sem comando, só mostra o uso: não é erro
   process.exit(command ? 1 : 0)
 }

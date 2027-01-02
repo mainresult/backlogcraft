@@ -1403,10 +1403,16 @@ async function conferirVersoes(novos) {
     return console.log('aviso: versão não conferida: sem acesso à ferramenta')
   }
   const faltam = []
+  const fechadas = []
   for (const nome of nomes) {
     const v = existentes.find((x) => x.name === nome)
     if (!v) faltam.push(nome)
-    else if (v.released || v.archived) console.log(`aviso: a versão "${nome}" já está ${v.archived ? 'arquivada' : 'lançada'}: confirme com o usuário antes de enviar`)
+    else if (v.released || v.archived) fechadas.push(`"${nome}" (${v.archived ? 'arquivada' : 'publicada'})`)
+  }
+  if (fechadas.length) {
+    const texto = `versão que não recebe mais histórias: ${fechadas.join(', ')}. Pergunte ao usuário em qual vai, e mude a configuração ou use --versao`
+    if (!simular) throw new Error(`${texto}. Nada foi criado`)
+    console.log(`aviso: ${texto}. O envio não criará nada`)
   }
   if (!faltam.length) return
   const texto = `versão que não existe no projeto: ${faltam.map((n) => `"${n}"`).join(', ')}. Crie na ferramenta, mude a configuração ou use --versao`

@@ -1,6 +1,6 @@
 # Processo de delivery
 
-**Última Atualização:** 23/12/2026  
+**Última Atualização:** 02/01/2027  
 **Situação:** modelo do BacklogCraft. Cada projeto recebe uma cópia na preparação e passa a usar a sua.
 
 Como um projeto transforma a definição do produto em épicos e histórias e os leva à ferramenta de gestão. O que cada projeto escolhe fica na **configuração do projeto** ([README](README.md) desta pasta). O que é próprio de uma ferramenta fica na **ficha da ferramenta** (`tool-jira.md`, nesta pasta, criada quando a ferramenta é definida). Como escrever cada artefato está nos **standards da equipe**, cujo endereço fica na configuração.
@@ -28,7 +28,7 @@ A IA não recusa o pedido nem pula a definição: **inverte a ordem**, construin
 
 Quem implementa segue a definição e não a altera: lacuna, dúvida ou divergência vira pergunta na história, e a resposta volta por esta regra.
 
-Versão de entrega (release, marco) é escolha do usuário: a IA nunca define nem sugere por conta própria. Ela mora na ferramenta: vai na criação do item, pela configuração ou pelo que o usuário pedir naquele envio, e precisa já existir lá.
+Versão de entrega (release, marco) é escolha do usuário: a IA nunca define nem sugere por conta própria. Ela mora na ferramenta: vai na criação do item, pela configuração ou pelo que o usuário pedir naquele envio, e precisa já existir lá. Sem ferramenta, é um arquivo. Como ela é controlada e publicada: seção 9.
 
 ## 1. Padrão e adaptação
 
@@ -185,3 +185,46 @@ Meio de envio:
 - **(padrão)** Toda imagem tem legenda visível em itálico logo abaixo.
 - **(fixa)** Havendo diferença entre a imagem e a história, vale a história.
 - Onde salvar, como capturar e de onde (protótipo, design) ficam na configuração.
+
+## 9. Releases e ambientes
+
+São três perguntas diferentes, e cada uma tem o seu lugar:
+
+| Pergunta | Onde está a resposta |
+|---|---|
+| O trabalho está pronto? Em que ambiente está? | No **status** da história |
+| Em que entrega ela sai? | Na **release** (no Jira, o Fix version) |
+| Já está em produção? | Na **release**, marcada como publicada |
+
+**Status e ambientes**
+
+- **(padrão)** **Done quer dizer pronta para produção**, e não "em produção". Não há coluna "Deployed": quem é publicada é a release, com todas as histórias dela de uma vez.
+- **(padrão)** O ambiente de teste aparece no status, com uma coluna de espera e uma de teste: `Waiting Deploy QA`, `QA ToDo` e `QA Test`.
+- **(padrão)** **Homologação é opcional**, e o projeto escolhe na configuração. Com ela, há duas colunas a mais, `Waiting Deploy HML` e `HML Test`, e a história só vai para Done depois de aprovada na homologação. Sem ela, Done vem depois do teste de QA. A configuração diz quem aprova.
+- Os nomes das colunas são os da equipe. Quando há ferramenta, são os dela.
+
+**Release**
+
+- **(fixa)** **Release publicada está fechada.** Não recebe história, e as dela não voltam de status. Defeito achado depois é item novo (**Fix**), numa release de correção; novidade vai para a próxima.
+- **(fixa)** Publicar é marcado só com o ok do usuário, depois que a versão está mesmo no ar, e com todas as histórias dela em Done. A que não ficou pronta passa antes para outra release, também com o ok dele.
+- **(padrão)** O nome é o número que o público vê (`1.0.0`). O apelido (`MVP`) vai na descrição, porque só serve para uma entrega.
+- **(padrão)** Produto publicado em loja de aplicativos tem, em cada release, o **texto da loja**: o que mudou, na linguagem do público, sem código de história, em cada idioma do produto e dentro do limite de tamanho da loja. É tirado das histórias da release e validado pelo usuário antes de publicar. Com ferramenta, fica onde a configuração disser.
+- **(padrão)** Um épico pode ter histórias em releases diferentes. A release da história é a que vale.
+- **(padrão)** **Com ferramenta**, a release é a dela (no Jira, a tela Releases, com a marca Released) e não é copiada para os arquivos.
+- **(padrão)** **Sem ferramenta**, cada release é um arquivo em `delivery/releases/`, com os mesmos campos do Jira no cabeçalho. O `fix_version` das histórias aponta para o `name`:
+
+```
+---
+name: 1.0.0
+description: MVP
+start_date: 2027-01-31
+release_date:
+status: Unreleased
+---
+
+## Português
+
+<o que o público lê na loja sobre esta versão>
+```
+
+`status` é `Unreleased`, `Released` ou `Archived`. `release_date` é a previsão e, ao publicar, a data real. As datas são `AAAA-MM-DD`. O corpo é o **texto da loja**, com um título por idioma. O avanço e o que contradiz as regras: `node delivery/backlog.mjs releases`.

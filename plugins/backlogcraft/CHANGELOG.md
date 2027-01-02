@@ -7,6 +7,24 @@ Cada projeto anota na configuração (`delivery/README.md`, linha **Versão do B
 - **Na skill:** o que mudou, em poucas linhas.
 - **Num projeto existente:** o que criar ou alterar no repositório de documentação, e o que é opcional. Definições e histórias já escritas não mudam com a versão.
 
+## 0.16.0 — 02/01/2027
+
+**Na skill:**
+
+- **Releases e ambientes** (processo de delivery, seção 9): o status diz se a história está pronta e em que ambiente de teste está; a release diz em que entrega ela sai e se já está em produção. Done quer dizer pronta para produção.
+- **Release publicada está fechada:** o envio ao Jira agora recusa história nova em versão Released ou Archived (antes, só avisava). Defeito achado depois é item novo, em outra release.
+- **Homologação opcional**, escolhida na configuração, com as colunas `Waiting Deploy HML` e `HML Test` antes de Done.
+- **Projeto sem ferramenta de gestão:** releases em `delivery/releases/`, um arquivo por versão, com os campos do Jira. `node delivery/backlog.mjs releases [número]` mostra o avanço por épico e o que contradiz as regras.
+- **Texto da loja** em cada release, por idioma, proposto a partir das histórias e validado antes de publicar.
+
+**Num projeto existente:**
+
+1. Trocar `delivery/backlog.mjs`, `delivery/publish-jira.mjs` e a pasta `delivery/lib/` pelas cópias novas.
+2. Copiar a seção 9 para o `delivery/process.md` do projeto, com a frase da versão de entrega no fim da seção 0, e, se usa o Jira, a linha de Fix version da ficha.
+3. Acrescentar a seção Releases e ambientes ao `delivery/README.md`. Perguntar se há homologação; sem resposta, não há, e nada muda nos status.
+4. Opcional, só sem ferramenta: releases em arquivo ([ajuste](guides/adjust.md#mudar)).
+5. Gravar `Versão do BacklogCraft: 0.16.0` na configuração.
+
 ## 0.15.2 — 30/12/2026
 
 - **Atualização recomendada com firmeza:** a skill diz "Sugiro atualizar agora", com o ganho para o projeto, e só então pergunta se pode começar.

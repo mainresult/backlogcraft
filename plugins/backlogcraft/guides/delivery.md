@@ -60,7 +60,7 @@ Na raiz do repositório de documentação:
 3. Peça o ok dizendo tudo o que ele inclui: "Posso enviar estas histórias ao Jira e, em seguida, fazer o commit e o push das chaves que ele devolver?" Com o **ok do usuário**, `node delivery/publish-jira.mjs publicar <IDs>`.
 4. **Primeiro envio do projeto:** envie só o épico e uma história (`publicar E01 E01-H01-M --somente`, antes com `--simular`) e peça que o usuário confira a formatação na ferramenta antes dos demais.
 5. Captura pendente: segue a configuração (padrão: envia com o pedido visível).
-6. Versão de entrega: a da configuração, ou a que o usuário pedir para aquele envio (`--versao "1.1"` ou `--versao nenhuma`). Nunca escolha uma. A simulação mostra a versão e avisa se ela não existe: quem cria é o usuário, na ferramenta. Versão já lançada ou arquivada: confirme antes.
+6. Versão de entrega: a da configuração, ou a que o usuário pedir para aquele envio (`--versao "1.1"` ou `--versao nenhuma`). Nunca escolha uma. A simulação mostra a versão e avisa se ela não existe: quem cria é o usuário, na ferramenta. Versão já publicada ou arquivada é recusada: pergunte em qual vai.
 7. Envio pelo conector da IA, só se for a escolha do projeto: acima de 5 itens, lembre que pela API quase não há consumo, a menos que a configuração diga para não lembrar (ficha da ferramenta, seção Acesso).
 8. **Logo depois do envio, faça o commit e o push das chaves**, sem nova pergunta: o ok do envio inclui isso. Vai **só** o que o script gravou no cabeçalho dos épicos e das histórias (chave, `sync`, data, `sent_hash` e situação). Confira com `git diff` antes; qualquer outra alteração (texto, definição, item do pipeline) fica de fora e espera pedido. Por quê: chave que fica num computador só faz outra pessoa criar o mesmo item de novo. O push falhou porque o `main` andou? Traga as novidades e tente de novo; se houver conflito em `tool_status`, rode `situacao`: a situação é da ferramenta.
 9. Mostre o resultado.
@@ -70,3 +70,14 @@ Na raiz do repositório de documentação:
 Quando o usuário pergunta como está o desenvolvimento, quem está com o quê, ou o que entra na sprint: `node delivery/publish-jira.mjs panorama [IDs]`. Só lê e não grava nada. Mostre o que responde à pergunta, não a tabela inteira de um projeto grande.
 
 Quando o usuário pede para mover, trocar o responsável ou comentar uma história: `mover "<coluna>" <IDs>`, `atribuir "<nome>" <IDs>` e `comentar <ID> <arquivo.md>`, no mesmo script. Nunca mova, atribua nem comente sem pedido. Mostre o texto do comentário antes de publicar. Para ler o que já foi comentado numa história: `comentarios <IDs>`, que só lê.
+
+## 5. Releases
+
+Regras: processo de delivery, seção 9. A skill cuida da release e dos status; montar e publicar o aplicativo é do desenvolvimento.
+
+- **"O que falta para a versão 1.0?"** Com ferramenta, `panorama`, que conta por versão. Sem ela, `node delivery/backlog.mjs releases 1.0.0`; mostre a saída como veio.
+- **Foi entregue para QA ou homologação:** com o pedido, mova juntas as histórias que foram naquela entrega.
+- **Texto da loja:** proponha-o a partir das histórias da release e mostre para o usuário validar. Só o que o público percebe; confira o limite de tamanho da loja na documentação dela.
+- **Publicar:** confira se todas as histórias da release estão em Done. Faltou alguma? Mostre quais e pergunte se espera ou se passam para outra release. Depois de a versão estar no ar, e com o ok: no Jira, o usuário marca **Released**; em arquivo, grave `status: Released` e a data real em `release_date`.
+- **Em seguida, pergunte a próxima:** a configuração (`fixVersion`) ainda aponta para a publicada. O número é do usuário.
+- **Defeito em versão publicada:** item **Fix** no Backlog Pipeline e história nova. A antiga não reabre.
